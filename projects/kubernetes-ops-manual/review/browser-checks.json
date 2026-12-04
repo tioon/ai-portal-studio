@@ -1,0 +1,192 @@
+{
+ "base": "http://localhost:4319/projects/kubernetes-ops-manual/",
+ "passed": 41,
+ "total": 41,
+ "checks": [
+  {
+   "name": "home: 94 operation cards",
+   "pass": true,
+   "detail": 94
+  },
+  {
+   "name": "home: sidebar lists tools and packs",
+   "pass": true,
+   "detail": 36
+  },
+  {
+   "name": "search: kubectl drain ranks first",
+   "pass": true
+  },
+  {
+   "name": "search: finds the Deployment kind",
+   "pass": true
+  },
+  {
+   "name": "search: finds field names",
+   "pass": true
+  },
+  {
+   "name": "search: empty state",
+   "pass": true
+  },
+  {
+   "name": "scenario: shows its mapped cards in order",
+   "pass": true
+  },
+  {
+   "name": "rollout status: 8 own flags",
+   "pass": true,
+   "detail": 8
+  },
+  {
+   "name": "rollout status: inherited flags collapsed",
+   "pass": true
+  },
+  {
+   "name": "rollout status: official example",
+   "pass": true
+  },
+  {
+   "name": "rollout status: provenance pins a commit",
+   "pass": true
+  },
+  {
+   "name": "builder: assembles flags with value placeholders",
+   "pass": true
+  },
+  {
+   "name": "flag filter narrows rows",
+   "pass": true
+  },
+  {
+   "name": "kubectl get: many examples",
+   "pass": true,
+   "detail": 14
+  },
+  {
+   "name": "kubectl root: subcommands listed",
+   "pass": true,
+   "detail": 44
+  },
+  {
+   "name": "kubelet: flags with deprecated marks",
+   "pass": true,
+   "detail": [
+    128,
+    105
+   ]
+  },
+  {
+   "name": "helm upgrade: flags and defaults",
+   "pass": true
+  },
+  {
+   "name": "kubeadm init: flags",
+   "pass": true
+  },
+  {
+   "name": "tools page lists every tool",
+   "pass": true,
+   "detail": 11
+  },
+  {
+   "name": "etcdctl get: documented options with a partial-coverage notice",
+   "pass": true
+  },
+  {
+   "name": "crictl ps: says flags are not documented instead of claiming none",
+   "pass": true
+  },
+  {
+   "name": "unknown command: clear message",
+   "pass": true
+  },
+  {
+   "name": "Deployment: spec opened by default",
+   "pass": true,
+   "detail": 8
+  },
+  {
+   "name": "Deployment: expands down to containers",
+   "pass": true
+  },
+  {
+   "name": "Deployment: field filter finds a deep field",
+   "pass": true
+  },
+  {
+   "name": "deep link expands to the field",
+   "pass": true
+  },
+  {
+   "name": "CRD: ClusterPolicy spec fields",
+   "pass": true,
+   "detail": 26
+  },
+  {
+   "name": "resources: 9 packs",
+   "pass": true,
+   "detail": 9
+  },
+  {
+   "name": "field search: lists kinds with paths",
+   "pass": true
+  },
+  {
+   "name": "field search: result opens the field in its kind",
+   "pass": true
+  },
+  {
+   "name": "explain: resolves commands, flags and resources",
+   "pass": true
+  },
+  {
+   "name": "explain: flags unknown flag, takes flag values",
+   "pass": true
+  },
+  {
+   "name": "about: sources and limits",
+   "pass": true
+  },
+  {
+   "name": "no horizontal overflow at 390px #/",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "no horizontal overflow at 390px #/c/kubectl/get",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "no horizontal overflow at 390px #/r/core/core/v1/Pod",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "no horizontal overflow at 320px #/c/helm/install",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "no horizontal overflow at 320px #/r/core/apps/v1/Deployment?f=spec.template.spec.containers.resources",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "no horizontal overflow at 320px #/f?q=image",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "no page errors",
+   "pass": true,
+   "detail": []
+  },
+  {
+   "name": "no failed requests",
+   "pass": true,
+   "detail": []
+  }
+ ]
+}

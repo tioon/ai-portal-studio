@@ -1,0 +1,193 @@
+# flag|start of the official usage text|Korean note. pipeline/ko_usage.py resolves each line to the exact text(s).
+--show-managed-fields|If true, keep the managedFields|JSON/YAML 출력에 managedFields 를 남김
+--show-managed-fields|If true, include managed fields|diff 에 managedFields 를 포함
+--allow-missing-template-keys|If true, ignore any errors in templates|템플릿에 없는 필드·키가 있어도 오류 없이 넘어감 (go-template, jsonpath 출력에만 적용)
+--template|Template string or path to template file|-o=go-template 계열에서 쓸 템플릿 문자열 또는 파일 경로
+--output|Output format. One of: (json, yaml, kyaml, name, go-template|출력 형식 (json, yaml, name, jsonpath, go-template 등)
+--output|Output format. One of: (json, yaml, kyaml, name, wide)|출력 형식 (json, yaml, name, wide)
+--output|Output mode. Use "-o name"|출력 방식. -o name 이면 resource/name 만 짧게 출력
+--output|One of 'yaml' or 'json'.|출력 형식 (yaml 또는 json)
+--output|Format in which to render the schema|스키마 출력 형식
+--dry-run|Must be "none", "server", or "client".|실제로 반영하지 않고 미리 확인. client 는 보낼 객체만 출력, server 는 서버 검증까지 하고 저장하지 않음
+--field-manager|Name of the manager used to track field ownership.|필드 소유권 추적에 쓰는 관리자 이름
+--recursive|Process the directory used in -f, --filename recursively.|-f 로 지정한 디렉터리를 하위까지 재귀 처리
+--recursive|Print the fields of fields|하위 필드까지 펼쳐서 출력
+--kustomize|Process the kustomization directory.|kustomization 디렉터리를 처리 (-f, -R 과 함께 쓸 수 없음)
+--kustomize|Process a kustomization directory.|kustomization 디렉터리를 처리 (-f, -R 과 함께 쓸 수 없음)
+--selector|Selector (label query) to filter on, supports '=', '==', '!=', 'in', 'notin'|라벨 셀렉터로 대상을 걸러냄 (예: -l app=web,tier!=db)
+--selector|Selector (label query) to filter on, supports '=', '==', and '!='.|라벨 셀렉터로 대상을 걸러냄 (=, ==, != 만 지원)
+--selector|A label selector to use for this service.|이 Service 가 사용할 라벨 셀렉터. 비우면 노출 대상의 셀렉터를 그대로 사용
+--validate|Must be one of: strict (or true), warn, ignore (or false).|스키마 검증 수준. strict 는 잘못되면 실패, warn 은 경고만, ignore 는 검증하지 않음
+--save-config|If true, the configuration of current object will be saved in its annotation.|현재 설정을 어노테이션에 저장. 나중에 kubectl apply 로 관리할 객체에 사용
+--filename|Filename, directory, or URL to files identifying the resource to get from a server.|조회할 리소스를 가리키는 파일·디렉터리·URL
+--filename|Filename, directory, or URL to files identifying the resource to update|수정할 리소스를 가리키는 파일·디렉터리·URL
+--filename|The files that contain the configurations to apply.|적용할 설정이 담긴 파일
+--filename|containing the resource to delete.|삭제할 리소스가 담긴 파일·디렉터리·URL
+--filename|Filename, directory, or URL to files containing the resource to describe|describe 할 리소스가 담긴 파일·디렉터리·URL
+--filename|Filename, directory, or URL to files identifying the resource to set a new size|크기를 바꿀 리소스를 가리키는 파일·디렉터리·URL
+--filename|Filename, directory, or URL to files contains the configuration to diff|비교할 설정이 담긴 파일·디렉터리·URL
+--filename|Filename, directory, or URL to files identifying the resource to expose a service|Service 로 노출할 리소스를 가리키는 파일·디렉터리·URL
+--field-selector|Selector (field query) to filter on|필드 셀렉터로 걸러냄 (예: --field-selector status.phase=Running). 타입마다 지원 필드가 제한적
+--pod-running-timeout|The length of time (like 5s, 2m, or 3h, higher than zero) to wait|Pod 가 하나라도 Running 이 될 때까지 기다릴 시간
+--all-namespaces|If present, list the requested object(s) across all namespaces.|모든 네임스페이스에서 조회 (--namespace 지정은 무시됨)
+--all-namespaces|If true, check the specified action in all namespaces.|모든 네임스페이스에 대해 확인
+--all-namespaces|If true, dump all namespaces.|모든 네임스페이스를 덤프 (--namespaces 는 무시됨)
+--all|Select all resources, in the namespace of the specified resource types|네임스페이스 안에서 지정한 종류의 리소스 전체를 선택
+--all|Select all resources in the namespace of the specified resource types|네임스페이스 안에서 지정한 종류의 리소스 전체를 선택
+--all|Delete all resources, in the namespace of the specified resource types.|네임스페이스 안에서 지정한 종류의 리소스를 모두 삭제
+--all|Select all nodes in the cluster|클러스터의 모든 노드를 선택
+--cascade|Must be "background", "orphan", or "foreground".|하위 리소스 삭제 방식. background(기본), foreground(하위부터 지우고 대기), orphan(하위는 남김)
+--force|If true, immediately remove resources from API and bypass graceful deletion.|정상 종료 절차를 건너뛰고 API 에서 즉시 제거. 데이터 불일치·손실 위험이 있음
+--force|Continue even if there are pods that do not declare a controller.|컨트롤러 없이 단독으로 뜬 Pod 가 있어도 계속 진행 (그 Pod 는 지워지고 다시 생기지 않음)
+--grace-period|Period of time in seconds given to the resource to terminate gracefully.|정상 종료를 기다려 줄 시간(초). 1 은 즉시 종료, 0 은 --force 와 함께만 가능
+--grace-period|Period of time in seconds given to each pod to terminate gracefully.|각 Pod 의 정상 종료를 기다려 줄 시간(초). 음수면 Pod 에 지정된 값 사용
+--timeout|The length of time to wait before giving up on a delete|삭제를 기다릴 최대 시간. 0 이면 객체 크기에 따라 자동 결정
+--timeout|The length of time to wait before giving up, zero means infinite|포기하기 전까지 기다릴 시간. 0 은 무한 대기
+--timeout|The length of time to wait before giving up on a scale operation|스케일 완료를 기다릴 시간. 0 은 기다리지 않음
+--timeout|The length of time to wait before giving up. Zero means check once|기다릴 최대 시간. 0 은 한 번만 확인, 음수는 일주일 대기
+--timeout|The length of time to wait before ending watch, zero means never.|지켜보기를 끝낼 시간. 0 은 끝내지 않음 (예: 1s, 2m, 3h)
+--wait|If true, wait for resources to be gone before returning.|리소스가 실제로 사라질 때까지 기다림 (finalizer 처리 포함)
+--chunk-size|Return large lists in chunks rather than all at once.|큰 목록을 나눠서 받아 옴. 0 이면 한 번에
+--no-headers|When using the default or custom-column output format, don't print headers|헤더 줄 없이 출력
+--no-headers|If present, print output without headers|헤더 줄 없이 출력
+--no-headers|When using the default output format, don't print headers.|헤더 줄 없이 출력
+--no-headers|If true, prints allowed actions without headers|헤더 줄 없이 출력
+--container|Container name. If omitted, use the kubectl.kubernetes.io/default-container annotation|대상 컨테이너 이름. 생략하면 default-container 어노테이션 또는 첫 번째 컨테이너
+--container|Print the logs of this container|이 컨테이너의 로그를 출력
+--container|Container name to use for debug container.|디버그 컨테이너에 붙일 이름
+--local|If true, annotation will NOT contact api-server but run locally.|API 서버에 접속하지 않고 로컬 파일에만 적용
+--local|If true, label will NOT contact api-server but run locally.|API 서버에 접속하지 않고 로컬 파일에만 적용
+--local|If true, set image will NOT contact api-server but run locally.|API 서버에 접속하지 않고 로컬 파일에만 적용
+--local|If true, patch will operate on the content of the file|서버의 리소스가 아니라 파일 내용에 패치 적용
+--server-side|If true, apply runs in the server instead of the client.|서버 사이드 apply 사용 (병합을 클라이언트가 아니라 서버에서 수행)
+--force-conflicts|If true, server-side apply will force the changes against conflicts.|서버 사이드 apply 에서 필드 소유권 충돌이 나도 강제로 적용
+--prune|Automatically delete resource objects, that do not appear in the configs|설정 파일에서 빠진 리소스를 자동 삭제. 범위를 -l 이나 --all 로 한정해서 사용
+--prune|Include resources that would be deleted by pruning.|prune 으로 삭제될 리소스도 diff 에 포함
+--overwrite|Automatically resolve conflicts between the modified and live configuration|수정본과 라이브 설정이 충돌하면 수정본 값으로 해결
+--overwrite|If true, allow taints to be overwritten|이미 있는 테인트를 덮어쓰도록 허용
+--overwrite|If true, allow labels to be overwritten|이미 있는 라벨을 덮어쓰도록 허용
+--subresource|If specified, gets the subresource of the requested object.|status, scale 같은 하위 리소스를 조회
+--subresource|If specified, patch will operate on the subresource|status, scale 같은 하위 리소스에 패치 적용
+--subresource|SubResource such as pod/log or deployment/scale|pod/log, deployment/scale 같은 하위 리소스
+--ignore-not-found|If set to true, suppresses NotFound error|대상이 없어도 NotFound 오류를 내지 않음
+--ignore-not-found|Treat "resource not found" as a successful delete.|대상이 없어도 삭제 성공으로 처리
+--label-columns|Accepts a comma separated list of labels|지정한 라벨을 열로 추가해 출력 (예: -L app,tier)
+--output-watch-events|Output watch event objects when --watch or --watch-only is used.|--watch 사용 시 ADDED/MODIFIED/DELETED 이벤트 객체 형태로 출력
+--raw|Raw URI to request from the server.|API 서버에 원시 URI 로 직접 요청 (예: --raw /healthz)
+--raw|Display raw byte data and sensitive data|인증서·키 같은 민감한 원본 데이터까지 표시
+--show-kind|If present, list the resource type for the requested object(s).|이름 앞에 리소스 종류를 붙여 출력
+--show-labels|When printing, show all labels as the last column|마지막 열에 모든 라벨 표시
+--sort-by|If non-empty, sort list types using this field specification.|JSONPath 로 지정한 필드로 정렬 (예: --sort-by=.metadata.creationTimestamp)
+--sort-by|If non-empty, sort pods list using specified field.|cpu 또는 memory 기준으로 정렬
+--sort-by|If non-empty, sort nodes list using specified field.|cpu 또는 memory 기준으로 정렬
+--watch|After listing/getting the requested object, watch for changes.|조회한 뒤 변경을 계속 지켜봄
+--watch|After listing the requested events, watch for more events.|이벤트를 출력한 뒤 새 이벤트를 계속 지켜봄
+--watch|Watch the status of the rollout until it's done.|롤아웃이 끝날 때까지 상태를 지켜봄
+--watch-only|Watch for changes to the requested object(s), without listing/getting first.|처음 목록은 생략하고 변경만 지켜봄
+--all-containers|Get all containers' logs in the pod(s).|Pod 안 모든 컨테이너의 로그
+--all-pods|Get logs from all pod(s).|대상의 모든 Pod 로그 (줄 앞에 출처가 붙음)
+--follow|Specify if the logs should be streamed.|로그를 실시간으로 계속 출력
+--limit-bytes|Maximum bytes of logs to return.|가져올 로그의 최대 바이트 수
+--max-log-requests|Specify maximum number of concurrent logs to follow|셀렉터로 따라갈 때 동시에 여는 로그 수 (기본 5)
+--prefix|Prefix each log line with the log source|각 줄 앞에 Pod·컨테이너 이름을 붙임
+--previous|If true, print the logs for the previous instance of the container|재시작 직전 컨테이너의 로그 (CrashLoopBackOff 원인 확인에 사용)
+--since|Only return logs newer than a relative duration|최근 일정 시간의 로그만 (예: 5s, 2m, 3h)
+--since-time|Only return logs after a specific date (RFC3339).|특정 시각(RFC3339) 이후의 로그만
+--tail|Lines of recent log file to display.|마지막 N 줄만 출력
+--timestamps|Include timestamps on each line in the log output|각 줄에 타임스탬프 표시
+--stdin|Pass stdin to the container|표준 입력을 컨테이너로 전달 (-i)
+--stdin|Keep stdin open on the container|붙어 있지 않아도 컨테이너의 표준 입력을 열어 둠
+--tty|Stdin is a TTY|표준 입력을 TTY 로 사용 (-t). 셸을 띄울 때 -it 로 함께 사용
+--tty|Allocate a TTY for the|컨테이너에 TTY 할당
+--quiet|Only print output from the remote session|원격 세션의 출력만 표시
+--quiet|If true, suppress informational messages.|안내 메시지를 출력하지 않음
+--quiet|If true, suppress output and just return the exit code.|출력 없이 종료 코드만 반환
+--quiet|If true, suppress prompt messages.|프롬프트 메시지를 출력하지 않음
+--interactive|If true, delete resource only when user confirms.|삭제 전에 확인을 받음
+--now|If true, resources are signaled for immediate shutdown|즉시 종료 신호를 보냄 (--grace-period=1 과 같음)
+--delete-emptydir-data|Continue even if there are pods using emptyDir|emptyDir 를 쓰는 Pod 가 있어도 계속 진행 (그 로컬 데이터는 삭제됨)
+--disable-eviction|Force drain to use delete, even if eviction is supported.|eviction 대신 delete 로 강제 진행. PodDisruptionBudget 검사를 건너뛰므로 주의
+--ignore-daemonsets|Ignore DaemonSet-managed pods.|DaemonSet 이 관리하는 Pod 는 무시하고 진행
+--pod-selector|Label selector to filter pods on the node|노드에서 비울 Pod 를 라벨로 한정
+--skip-wait-for-delete-timeout|If pod DeletionTimestamp older than N seconds|삭제 표시된 지 N 초가 지난 Pod 는 기다리지 않음
+--show-events|If true, display events related to the described object.|관련 이벤트를 함께 표시
+--current-replicas|Precondition for current size.|현재 복제본 수가 이 값일 때만 스케일 수행
+--replicas|The new desired number of replicas. Required.|원하는 복제본 수 (필수)
+--replicas|Number of replicas to create. Default is 1.|만들 복제본 수 (기본 1)
+--resource-version|Precondition for resource version.|리소스 버전이 이 값일 때만 수행
+--address|Addresses to listen on (comma separated).|로컬에서 수신할 주소 (기본 localhost). 0.0.0.0 이면 외부에서도 접근 가능
+--arguments-only|If specified, everything after -- will be passed to the new container as Args|-- 뒤를 Command 가 아니라 Args 로 전달
+--attach|If true, wait for the container to start running, and then attach|컨테이너가 뜨면 바로 붙음
+--attach|If true, wait for the Pod to start running, and then attach|Pod 가 뜨면 바로 붙음
+--copy-to|Create a copy of the target Pod with this name.|대상 Pod 를 이 이름으로 복제해서 디버깅
+--image|Container image to use for debug container.|디버그 컨테이너에 쓸 이미지
+--image|The image for the container to run.|실행할 컨테이너 이미지
+--image|Image names to run.|실행할 이미지 (여러 개면 멀티 컨테이너 Pod)
+--profile|Options are "general", "baseline", "restricted", "netadmin" or "sysadmin".|디버그 프로파일 (권한 수준). 기본 general
+--replace|When used with '--copy-to', delete the original Pod.|--copy-to 와 함께: 원본 Pod 를 삭제
+--same-node|When used with '--copy-to', schedule the copy of target Pod on the same node.|--copy-to 와 함께: 복제본을 같은 노드에 배치
+--set-image|When used with '--copy-to', a list of name=image pairs|--copy-to 와 함께: 컨테이너 이미지를 바꿔서 복제
+--share-processes|When used with '--copy-to', enable process namespace sharing|--copy-to 와 함께: 프로세스 네임스페이스 공유
+--target|When using an ephemeral container, target processes in this container name.|임시 컨테이너가 들여다볼 대상 컨테이너
+--containers|If present, print usage of containers within a pod.|Pod 안 컨테이너별 사용량 표시
+--sum|Print the sum of the resource usage|사용량 합계 출력
+--show-capacity|Print node resources based on Capacity instead of Allocatable|Allocatable 대신 Capacity 기준으로 표시
+--to-revision|The revision to rollback to.|되돌릴 리비전 번호. 0 은 직전 리비전
+--revision|See the details, including podTemplate of the revision specified|지정한 리비전의 상세(Pod 템플릿 포함) 보기
+--revision|Pin to a specific revision for showing its status.|특정 리비전의 상태만 확인. 0 은 최신
+--no-preserve|The copied file/directory's ownership and permissions will not be preserved|소유자와 권한을 보존하지 않고 복사
+--retries|Set number of retries to complete a copy operation|복사 재시도 횟수
+--list|If true, display the labels for a given resource.|리소스의 라벨을 표시
+--list|If true, prints all allowed actions.|허용된 모든 동작을 출력
+--for|The condition to wait on:|기다릴 조건 (create, delete, condition=Ready, jsonpath=... 등)
+--for|Filter events to only those pertaining to the specified resource.|지정한 리소스의 이벤트만
+--types|Output only events of given types.|지정한 타입(Normal, Warning)의 이벤트만
+--command|If true and extra arguments are present, use them as the 'command' field|추가 인자를 args 가 아니라 command 로 사용
+--env|Environment variables to set in the container.|컨테이너에 설정할 환경 변수
+--expose|If true, create a ClusterIP service associated with the pod.|Pod 와 연결된 ClusterIP Service 도 함께 생성 (--port 필요)
+--labels|Comma separated labels to apply to the pod.|Pod 에 붙일 라벨 (쉼표로 구분)
+--port|The port that this container exposes.|컨테이너가 노출하는 포트
+--port|The port that the service should serve on.|Service 가 받을 포트
+--restart|The restart policy for this Pod.|Pod 재시작 정책 (Always, OnFailure, Never)
+--rm|If true, delete the pod after it exits.|종료되면 Pod 삭제 (일회성 디버깅 Pod 에 사용)
+--privileged|If true, run the container in privileged mode.|컨테이너를 특권 모드로 실행
+--target-port|Name or number for the port on the container|트래픽을 보낼 컨테이너 포트 (이름 또는 번호)
+--type|Type for this service: ClusterIP, NodePort, LoadBalancer, or ExternalName.|Service 타입 (기본 ClusterIP)
+--type|The type of patch being provided; one of [json merge strategic]|패치 방식 (json, merge, strategic)
+--patch|The patch to be applied to the resource JSON file.|적용할 패치 내용
+--patch-file|A file containing a patch to be applied to the resource.|패치 내용이 담긴 파일
+--flatten|Flatten the resulting kubeconfig file into self-contained output|참조 파일을 포함해 하나로 합친 kubeconfig 출력 (다른 곳으로 옮길 때 사용)
+--minify|Remove all information not used by current-context from the output|현재 컨텍스트에 쓰이는 정보만 출력
+--merge|Merge the full hierarchy of kubeconfig files|여러 kubeconfig 파일을 병합해서 표시
+--show-secrets|If true, do not mask secret values in the diff.|diff 에서 Secret 값을 가리지 않음
+--namespaces|A comma separated list of namespaces to dump.|덤프할 네임스페이스 목록
+--output-directory|Where to output the files.|파일을 쓸 디렉터리. 비우면 표준 출력
+--api-group|Limit to resources in the specified API group.|지정한 API 그룹의 리소스만
+--namespaced|If false, non-namespaced resources will be returned|false 면 클러스터 범위 리소스만, 기본은 네임스페이스 범위
+--verbs|Limit to resources that support the specified verbs.|지정한 동사(list, get 등)를 지원하는 리소스만
+--api-version|Get different explanations for particular API version|특정 API 버전 기준으로 설명 (group/version)
+--cpu|Target CPU utilization over all the pods.|목표 CPU 사용률 (예: 70%)
+--memory|Target memory utilization over all the pods.|목표 메모리 사용률 (예: 60%)
+--max|The upper limit for the number of pods that can be set by the autoscaler.|오토스케일러가 늘릴 수 있는 최대 Pod 수 (필수)
+--min|The lower limit for the number of pods that can be set by the autoscaler.|오토스케일러가 줄일 수 있는 최소 Pod 수
+--client|If true, shows client version only (no server required).|클라이언트 버전만 표시 (서버 접속 불필요)
+--as|Username to impersonate for the operation.|다른 사용자·ServiceAccount 로 가장해서 실행 (권한 확인에 사용)
+--as-group|Group to impersonate for the operation|가장할 그룹 (여러 번 지정 가능)
+--as-uid|UID to impersonate for the operation.|가장할 UID
+--cache-dir|Default cache directory|캐시 디렉터리
+--certificate-authority|Path to a cert file for the certificate authority|CA 인증서 파일 경로
+--client-certificate|Path to a client certificate file for TLS|TLS 클라이언트 인증서 파일 경로
+--client-key|Path to a client key file for TLS|TLS 클라이언트 키 파일 경로
+--cluster|The name of the kubeconfig cluster to use|사용할 kubeconfig 클러스터 이름
+--context|The name of the kubeconfig context to use|사용할 kubeconfig 컨텍스트 이름
+--insecure-skip-tls-verify|If true, the server's certificate will not be checked for validity.|서버 인증서를 검증하지 않음 (HTTPS 연결이 안전하지 않게 됨)
+--kubeconfig|Path to the kubeconfig file to use for CLI requests.|사용할 kubeconfig 파일 경로
+--match-server-version|Require server version to match client version|서버와 클라이언트 버전이 같아야 실행
+--namespace|If present, the namespace scope for this CLI request|이 요청의 대상 네임스페이스
+--request-timeout|The length of time to wait before giving up on a single server request.|서버 요청 하나를 기다릴 최대 시간 (예: 30s). 0 은 무제한
+--server|The address and port of the Kubernetes API server|API 서버 주소와 포트
+--tls-server-name|Server name to use for server certificate validation.|서버 인증서 검증에 쓸 서버 이름
+--token|Bearer token for authentication to the API server|API 서버 인증용 Bearer 토큰
+--user|The name of the kubeconfig user to use|사용할 kubeconfig 사용자 이름
+--warnings-as-errors|Treat warnings received from the server as errors|서버 경고를 오류로 처리 (0 이 아닌 종료 코드)
+--disable-compression|If true, opt-out of response compression|서버 응답 압축을 사용하지 않음
