@@ -1,7 +1,7 @@
 {
  "base": "http://localhost:4319/projects/kubernetes-ops-manual/",
- "passed": 41,
- "total": 41,
+ "passed": 47,
+ "total": 47,
  "checks": [
   {
    "name": "home: 94 operation cards",
@@ -11,7 +11,7 @@
   {
    "name": "home: sidebar lists tools and packs",
    "pass": true,
-   "detail": 36
+   "detail": 37
   },
   {
    "name": "search: kubectl drain ranks first",
@@ -124,9 +124,14 @@
    "detail": 26
   },
   {
-   "name": "resources: 9 packs",
+   "name": "resources: 10 packs",
    "pass": true,
-   "detail": 9
+   "detail": 10
+  },
+  {
+   "name": "KubeletConfiguration: config-file fields, no kubectl commands",
+   "pass": true,
+   "detail": 127
   },
   {
    "name": "field search: lists kinds with paths",
@@ -142,6 +147,30 @@
   },
   {
    "name": "explain: flags unknown flag, takes flag values",
+   "pass": true
+  },
+  {
+   "name": "yaml: annotates fields and flags the unknown one",
+   "pass": true,
+   "detail": [
+    25,
+    1
+   ]
+  },
+  {
+   "name": "yaml: reports missing required field and type mismatch",
+   "pass": true,
+   "detail": [
+    "필수 필드가 없습니다: name",
+    "타입이 다릅니다: []ContainerPort 자리에 integer 값"
+   ]
+  },
+  {
+   "name": "yaml: unknown apiVersion suggests known versions",
+   "pass": true
+  },
+  {
+   "name": "yaml: syntax error is reported",
    "pass": true
   },
   {
@@ -175,6 +204,11 @@
   },
   {
    "name": "no horizontal overflow at 320px #/f?q=image",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "name": "no horizontal overflow at 320px #/y",
    "pass": true,
    "detail": 0
   },

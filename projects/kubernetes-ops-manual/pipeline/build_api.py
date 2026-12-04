@@ -175,6 +175,9 @@ def main():
     for key, (title, repo, ref, _) in CRDS.items():
         packs.append({"id": key, "title": title, "repo": repo, "ref": ref, "commit": src["crd:" + key]["commit"],
                       "files": src["crd:" + key]["files"], "kinds": crds(key)})
+    from build_config import config_kinds
+    packs.append({"id": "config", "title": "설정 파일", "repo": "kubernetes/website", "ref": K8S, "commit": src["website"]["commit"],
+                  "path": "content/en/docs/reference/config-api", "kinds": [k for k in config_kinds() if not k["gvk"][2].endswith("List")]})
     fields = {}   # name -> [[packIdx, kindIdx, path, type]]
     index = []
     total = 0

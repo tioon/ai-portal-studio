@@ -70,7 +70,7 @@ function parseRoute() {
 }
 async function render() {
   const route = parseRoute();
-  const nav = { home: "home", c: "cli", cli: "cli", r: "res", res: "res", f: "f", x: "x", about: "about" }[route.name] || "home";
+  const nav = { home: "home", c: "cli", cli: "cli", r: "res", res: "res", f: "f", x: "x", y: "y", about: "about" }[route.name] || "home";
   $$(".topnav a").forEach((a) => a.classList.toggle("is-active", a.dataset.nav === nav));
   renderSidebar(route);
   if (route.name !== "home") searchInput.value = "";
@@ -84,6 +84,7 @@ async function render() {
     else if (route.name === "res") viewKinds(route);
     else if (route.name === "f") await viewFields(route.q.get("q") || "");
     else if (route.name === "x") await viewExplain(route.q.get("q") || "");
+    else if (route.name === "y") await viewYaml();
     else if (route.name === "about") viewAbout();
     else await viewHome(route);
   } catch (err) {
@@ -176,7 +177,7 @@ function kindRow(k) {
     h("span", { class: "cmd-desc" }, ko || r[5] || "—", ko ? h("small", { class: "en" }, r[5]) : null),
     h("span", { class: "cmd-meta" }, r[8] ? h("span", { class: "badge b-warn" }, "deprecated") : null,
       (r[7] || []).length ? h("span", { class: "badge" }, r[7].join(", ")) : null,
-      h("span", { class: "badge" }, r[4] ? "네임스페이스" : "클러스터"), k.pack.id !== "core" ? h("span", { class: "badge b-ko" }, k.pack.title) : null,
+      h("span", { class: "badge" }, !r[3] ? "설정 파일" : r[4] ? "네임스페이스" : "클러스터"), k.pack.id !== "core" ? h("span", { class: "badge b-ko" }, k.pack.title) : null,
       h("span", { class: "nopt" }, `필드 ${r[6].toLocaleString()}`)));
 }
 
@@ -385,7 +386,7 @@ function fieldRow(name, node, defs, path, kindWord) {
       h("code", { class: "f-name" + (kids ? " has-kids" : ""), onclick: () => open() }, name),
       h("span", { class: "f-type" }, node.t), node.q ? h("span", { class: "badge b-req" }, "필수") : null,
       kids ? h("span", { class: "f-count" }, `하위 ${Object.keys(kids).length}`) : null,
-      h("button", { class: "f-copy", type: "button", title: "kubectl explain 명령 복사", onclick: (e) => copyText(`kubectl explain ${kindWord}.${full}`, e.currentTarget) }, "explain")),
+      kindWord ? h("button", { class: "f-copy", type: "button", title: "kubectl explain 명령 복사", onclick: (e) => copyText(`kubectl explain ${kindWord}.${full}`, e.currentTarget) }, "explain") : null),
     (node.d || refDesc) ? clampText(node.d || refDesc, "f-desc") : null,
     node.e ? h("p", { class: "f-enum" }, "허용 값: ", node.e.map((v) => h("code", {}, String(v)))) : null,
     node.x != null ? h("p", { class: "f-enum" }, "기본값: ", h("code", {}, typeof node.x === "object" ? JSON.stringify(node.x) : String(node.x))) : null,
@@ -420,13 +421,14 @@ async function viewKind(route) {
     h("section", { class: "intro cmd-intro" }, h("h1", { class: "mono" }, kind, h("small", {}, apiVersion(r))),
       ko ? h("p", { class: "lede" }, ko) : null, h("p", { class: ko ? "muted en-line" : "lede" }, doc.desc || ""),
       h("dl", { class: "prov" },
-        h("dt", { class: "is-shown" }, "리소스"), h("dd", {}, h("code", {}, r[3]), (r[7] || []).length ? ` (줄임 ${r[7].join(", ")})` : "", ` · ${r[4] ? "네임스페이스 범위" : "클러스터 범위"}`,
+        !r[3] ? [h("dt", { class: "is-shown" }, "종류"), h("dd", {}, "클러스터에 만드는 리소스가 아니라 설정 파일에 쓰는 형식입니다 (kubelet --config, kubeadm --config 등).")] : null,
+        r[3] ? h("dt", { class: "is-shown" }, "리소스") : null, !r[3] ? null : h("dd", {}, h("code", {}, r[3]), (r[7] || []).length ? ` (줄임 ${r[7].join(", ")})` : "", ` · ${r[4] ? "네임스페이스 범위" : "클러스터 범위"}`,
           doc.sub && doc.sub.length ? ` · 하위 리소스 ${doc.sub.join(", ")}` : "", doc.deprecated ? " · deprecated 버전" : ""),
         others.length ? [h("dt", {}, "다른 버전"), h("dd", {}, others.map((o) => [h("a", { href: o.href }, apiVersion(o.row)), " "]))] : null,
-        h("dt", {}, "출처"), h("dd", {}, h("a", { href: ghUrl(k.pack), target: "_blank", rel: "noopener" }, `${k.pack.repo}@${k.pack.ref} ↗`), k.pack.id === "core" ? " · OpenAPI v3 스펙" : " · CRD 매니페스트"))));
+        h("dt", {}, "출처"), h("dd", {}, h("a", { href: ghUrl(k.pack), target: "_blank", rel: "noopener" }, `${k.pack.repo}@${k.pack.ref} ↗`), k.pack.id === "core" ? " · OpenAPI v3 스펙" : k.pack.id === "config" ? " · 설정 API 레퍼런스" : " · CRD 매니페스트"))));
 
-  view.append(h("section", { class: "block" }, h("h2", {}, "바로 쓰는 명령"),
-    [`kubectl get ${kindWord}${r[4] ? " -A" : ""}`, `kubectl describe ${kindWord} <name>${r[4] ? " -n <namespace>" : ""}`, `kubectl explain ${kindWord} --recursive`].map(codeLine),
+  view.append(h("section", { class: "block" }, h("h2", {}, r[3] ? "바로 쓰는 명령" : "파일 머리말"),
+    !r[3] ? [] : [`kubectl get ${kindWord}${r[4] ? " -A" : ""}`, `kubectl describe ${kindWord} <name>${r[4] ? " -n <namespace>" : ""}`, `kubectl explain ${kindWord} --recursive`].map(codeLine),
     h("pre", { class: "yaml-head" }, `apiVersion: ${apiVersion(r)}\nkind: ${kind}`)));
 
   const top = doc.defs[doc.root].p || {};
@@ -575,6 +577,124 @@ async function viewExplain(q) {
   view.append(h("p", { class: "muted small" }, "플래그 목록과 글자 그대로 대조한 결과입니다. 플러그인, 셸 변수·확장, 리소스 이름의 실제 존재 여부는 확인하지 않습니다."));
 }
 
+/* ---------- explain a manifest ---------- */
+const SAMPLE_YAML = `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: prod
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: web }
+  template:
+    metadata:
+      labels: { app: web }
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.29
+          imagePullPolicy: IfNotPresent
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limit: { memory: 256Mi }
+          livenessProbe:
+            httpGet: { path: /healthz, port: 80 }
+`;
+let yamlText = "";
+function loadYamlLib() {
+  if (window.jsyaml) return Promise.resolve(window.jsyaml);
+  if (!cache.has("jsyaml")) cache.set("jsyaml", new Promise((res, rej) => {
+    const el = h("script", { src: "./vendor/js-yaml.min.js" });
+    el.onload = () => res(window.jsyaml); el.onerror = () => rej(new Error("YAML 파서를 불러오지 못했습니다."));
+    document.head.append(el);
+  }));
+  return cache.get("jsyaml");
+}
+const kindOfValue = (v) => (v === null ? "null" : Array.isArray(v) ? "array" : typeof v === "object" ? "object" : Number.isInteger(v) ? "integer" : typeof v);
+function expectedKind(node, defs) {
+  const t = node.t || "";
+  if (t.startsWith("[]")) return "array";
+  if (t.startsWith("map[")) return "object";
+  if (childrenOf(node, defs)) return "object";
+  return { string: "string", integer: "integer", boolean: "boolean", bool: "boolean", int32: "integer", int64: "integer", number: "number" }[t.split(" ")[0]] || null;
+}
+function explainValue(key, value, node, defs, stats) {
+  const actual = kindOfValue(value);
+  const kids = node ? childrenOf(node, defs) : null;
+  const want = node ? expectedKind(node, defs) : null;
+  const isList = node && (node.t || "").startsWith("[]");
+  const isMap = node && (node.t || "").startsWith("map[");
+  const problems = [];
+  if (!node) { problems.push("스키마에 없는 필드입니다. 오타이거나 이 버전에 없는 필드일 수 있습니다."); stats.unknown += 1; }
+  else if (want && actual !== "null" && want !== actual && !(want === "number" && actual === "integer")) { problems.push(`타입이 다릅니다: ${node.t} 자리에 ${actual} 값`); stats.type += 1; }
+  stats.fields += 1;
+  const box = h("div", { class: "f-kids" });
+  const childRows = (obj) => {
+    if (!kids || isMap) return;   // free-form map or scalar: nothing to check below
+    const missing = Object.entries(kids).filter(([k, c]) => c.q && !(k in obj)).map(([k]) => k);
+    if (missing.length) { problems.push(`필수 필드가 없습니다: ${missing.join(", ")}`); stats.missing += missing.length; }
+    for (const [k, v] of Object.entries(obj)) box.append(explainValue(k, v, kids[k] || null, defs, stats));
+  };
+  if (isList && actual === "array") value.forEach((item, i) => { if (kindOfValue(item) === "object" && kids) { const sub = h("div", { class: "f-row y-item" }, h("div", { class: "f-path" }, `${key}[${i}]`)); const hold = h("div", { class: "f-kids" }); const save = box; sub.append(hold); const before = box.childElementCount; childRowsInto(item, hold); save.append(sub); void before; } });
+  else if (actual === "object" && node) childRows(value);
+  function childRowsInto(obj, target) {
+    const missing = Object.entries(kids).filter(([k, c]) => c.q && !(k in obj)).map(([k]) => k);
+    if (missing.length) { target.append(h("p", { class: "y-problem" }, `필수 필드가 없습니다: ${missing.join(", ")}`)); stats.missing += missing.length; }
+    for (const [k, v] of Object.entries(obj)) target.append(explainValue(k, v, kids[k] || null, defs, stats));
+  }
+  const shown = actual === "object" ? (isMap || !kids ? JSON.stringify(value) : "") : actual === "array" ? (kids ? `${value.length}개 항목` : JSON.stringify(value)) : String(value);
+  const desc = node && (node.d || (node.r && defs[node.r] ? defs[node.r].d : ""));
+  return h("div", { class: "f-row" + (problems.length ? " y-bad" : "") },
+    h("div", { class: "f-head" }, h("code", { class: "f-name" }, key), shown ? h("code", { class: "y-value" }, shown.length > 90 ? shown.slice(0, 90) + "…" : shown) : null,
+      node ? h("span", { class: "f-type" }, node.t) : null, node && node.q ? h("span", { class: "badge b-req" }, "필수") : null),
+    problems.map((x) => h("p", { class: "y-problem" }, x)),
+    desc ? clampText(desc, "f-desc") : null,
+    node && node.e ? h("p", { class: "f-enum" }, "허용 값: ", node.e.map((v) => h("code", {}, String(v)))) : null,
+    box.childElementCount ? box : null);
+}
+async function viewYaml() {
+  const input = h("textarea", { class: "explain-input y-input", rows: "12", placeholder: "매니페스트(YAML)를 붙여 넣으세요. 여러 문서는 --- 로 구분합니다.", "aria-label": "매니페스트", spellcheck: "false" }, yamlText);
+  const out = h("div", {});
+  const run = async () => {
+    yamlText = input.value;
+    out.replaceChildren();
+    if (!yamlText.trim()) return;
+    let docs;
+    try { docs = (await loadYamlLib()).loadAll(yamlText).filter((d) => d != null); }
+    catch (err) { out.append(h("div", { class: "notice warn" }, `YAML 문법 오류: ${err.message}`)); return; }
+    for (const obj of docs) {
+      if (kindOfValue(obj) !== "object" || !obj.kind || !obj.apiVersion) { out.append(h("div", { class: "notice warn" }, "apiVersion 과 kind 가 있는 객체가 아닙니다.")); continue; }
+      const [g, v] = String(obj.apiVersion).includes("/") ? String(obj.apiVersion).split("/") : ["", String(obj.apiVersion)];
+      const k = kinds.find((x) => x.row[2] === obj.kind && x.row[0] === g && x.row[1] === v);
+      const title = `${obj.kind} (${obj.apiVersion})${obj.metadata && obj.metadata.name ? " · " + obj.metadata.name : ""}`;
+      if (!k) {
+        const near = kinds.filter((x) => x.row[2] === obj.kind);
+        out.append(h("section", { class: "block" }, h("h2", {}, title), h("div", { class: "notice warn" }, "이 apiVersion · kind 조합은 데이터팩에 없습니다. ",
+          near.length ? ["같은 kind 의 다른 버전: ", near.map((x) => [h("a", { href: x.href }, apiVersion(x.row)), " "])] : "데이터팩에 없는 CRD 이거나 kind 오타일 수 있습니다.")));
+        continue;
+      }
+      const doc = await getJSON(`./data/res/${k.pack.id}/${encodeURIComponent(k.row[0] || "core")}/${k.row[1]}/${k.row[2]}.json`);
+      const stats = { fields: 0, unknown: 0, missing: 0, type: 0 };
+      const top = doc.defs[doc.root].p || {};
+      const tree = h("div", { class: "f-tree" }, Object.entries(obj).map(([key, val]) => explainValue(key, val, top[key] || null, doc.defs, stats)));
+      const bad = stats.unknown + stats.missing + stats.type;
+      out.append(h("section", { class: "block" },
+        h("div", { class: "section-head" }, h("h2", {}, h("a", { href: k.href }, title)), h("span", { class: "result-count" }, `필드 ${stats.fields}개`)),
+        h("div", { class: "notice" + (bad ? " warn" : "") }, bad ? `확인할 곳 ${bad}개 — 스키마에 없는 필드 ${stats.unknown}, 빠진 필수 필드 ${stats.missing}, 타입 불일치 ${stats.type}` : "스키마와 맞지 않는 곳을 찾지 못했습니다."),
+        tree));
+    }
+  };
+  view.append(h("div", { class: "breadcrumb" }, "YAML 해설"),
+    h("section", { class: "intro" }, h("h1", {}, "YAML 해설"), h("p", { class: "lede" }, "매니페스트를 붙여 넣으면 필드마다 공식 설명을 붙이고, 스키마에 없는 필드·빠진 필수 필드·타입 불일치를 찾아 줍니다. 내용은 브라우저 안에서만 처리되고 어디로도 전송되지 않습니다.")),
+    input, h("div", { class: "opt-tools y-tools" }, h("button", { class: "button", type: "button", onclick: run }, "해설"),
+      h("button", { class: "button", type: "button", onclick: () => { input.value = SAMPLE_YAML; run(); } }, "예시 넣기"),
+      h("button", { class: "button", type: "button", onclick: () => { input.value = ""; yamlText = ""; out.replaceChildren(); } }, "비우기")),
+    out,
+    h("p", { class: "muted small" }, "API 서버의 검증을 대신하지 않습니다. 값의 범위·형식, 필드 사이의 제약, 어드미션 정책은 확인하지 않습니다. 최종 확인은 kubectl apply --dry-run=server 입니다."));
+  if (yamlText) run();
+}
+
 /* ---------- about ---------- */
 function viewAbout() {
   const m = S.meta, c = m.counts;
@@ -588,7 +708,8 @@ function viewAbout() {
         li(h("strong", {}, `kubectl · kubeadm · kubelet · kube-apiserver 등 (${m.k8s})`), " — ", src("website"), ` 의 자동 생성 레퍼런스 ${m.sources.website.files}개 파일. 이 문서들은 각 바이너리의 플래그 정의에서 Kubernetes 프로젝트가 직접 생성합니다.`),
         li(h("strong", {}, `Helm ${m.versions.helm}`), " — ", src("helm"), " 의 명령 레퍼런스(역시 바이너리에서 자동 생성)."),
         li(h("strong", {}, "API 리소스"), " — ", src("openapi"), " 의 OpenAPI v3 스펙. API 서버가 실제로 검증에 쓰는 것과 같은 스키마입니다."),
-        li(h("strong", {}, "CRD"), " — ", RES.filter((p) => p.id !== "core").map((p, i) => [i ? ", " : "", h("a", { href: ghUrl(p), target: "_blank", rel: "noopener" }, `${p.title} ${p.ref}`)]), " 의 CRD 매니페스트."),
+        li(h("strong", {}, "설정 파일"), " — KubeletConfiguration, kubeadm 설정, kubeconfig 등은 같은 website 저장소의 설정 API 레퍼런스(자동 생성)에서 가져왔습니다."),
+        li(h("strong", {}, "CRD"), " — ", RES.filter((p) => p.id !== "core" && p.id !== "config").map((p, i) => [i ? ", " : "", h("a", { href: ghUrl(p), target: "_blank", rel: "noopener" }, `${p.title} ${p.ref}`)]), " 의 CRD 매니페스트."),
         li("모든 원본은 릴리스 태그 또는 커밋 해시로 고정했습니다. 각 페이지의 출처 링크가 그 커밋을 가리킵니다."))),
     h("section", { class: "block prose" }, h("h2", {}, "숫자"),
       h("ul", {},
@@ -620,7 +741,7 @@ async function boot() {
   RES.forEach((pack) => pack.rows.forEach((row) => {
     const k = { pack, row, href: kindHref(pack.id, row) };
     kinds.push(k);
-    for (const n of [row[2].toLowerCase(), row[3], row[3].replace(/s$/, ""), ...(row[7] || [])]) {
+    for (const n of row[3] ? [row[2].toLowerCase(), row[3], row[3].replace(/s$/, ""), ...(row[7] || [])] : []) {
       const cur = kindByName.get(n);
       if (!cur || (/alpha|beta/.test(cur.row[1]) && !/alpha|beta/.test(row[1]))) kindByName.set(n, k);
     }

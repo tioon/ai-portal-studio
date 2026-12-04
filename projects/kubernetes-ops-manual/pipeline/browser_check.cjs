@@ -72,7 +72,9 @@ const OUT = process.env.OUT || ".";
   await open("#/r/gpu-operator/nvidia.com/v1/ClusterPolicy", ".f-row");
   ok("CRD: ClusterPolicy spec fields", await page.locator('.f-row[data-name="spec"] > .f-kids > .f-row').count() >= 20, await page.locator('.f-row[data-name="spec"] > .f-kids > .f-row').count());
   await open("#/res", ".cmd-row");
-  ok("resources: 9 packs", await n(".result-block") === 9, await n(".result-block"));
+  ok("resources: 10 packs", await n(".result-block") === 10, await n(".result-block"));
+  await open("#/r/config/kubelet.config.k8s.io/v1beta1/KubeletConfiguration", ".f-row");
+  ok("KubeletConfiguration: config-file fields, no kubectl commands", await n(".f-tree:not(.f-flat) > .f-row") >= 100 && await n(".f-copy") === 0 && (await page.locator(".yaml-head").textContent()).includes("kind: KubeletConfiguration"), await n(".f-tree:not(.f-flat) > .f-row"));
   await open("#/f?q=terminationGracePeriodSeconds", ".cmd-row");
   ok("field search: lists kinds with paths", await n(".cmd-row") >= 10 && await page.locator(".cmd-desc", { hasText: "spec.template.spec.terminationGracePeriodSeconds" }).count() >= 3);
   await page.locator(".cmd-row", { hasText: "StatefulSet" }).first().click(); await page.waitForSelector(".f-row.is-target");
@@ -82,10 +84,20 @@ const OUT = process.env.OUT || ".";
   ok("explain: resolves commands, flags and resources", await page.locator("a.ex-tok", { hasText: "kubectl get" }).count() === 1 && await page.locator("a.ex-tok", { hasText: "helm upgrade" }).count() === 1 && await page.locator("a.ex-tok", { hasText: /^pods$/ }).count() === 1);
   ok("explain: flags unknown flag, takes flag values", await page.locator(".ex-row.miss", { hasText: "--bogus" }).count() === 1 && await page.locator(".ex-tok", { hasText: "-o wide" }).count() === 1 && await page.locator(".ex-tok", { hasText: "-n prod" }).count() === 1);
   await shot("explain");
+  await open("#/y", ".y-input");
+  await page.click("text=예시 넣기"); await page.waitForSelector(".f-tree .f-row");
+  ok("yaml: annotates fields and flags the unknown one", await n(".f-tree .f-row") >= 20 && await n(".y-bad") === 1 && (await page.locator(".y-bad .f-name").first().textContent()) === "limit", [await n(".f-tree .f-row"), await n(".y-bad")]);
+  await page.fill(".y-input", "apiVersion: v1\nkind: Pod\nmetadata: {name: a}\nspec:\n  containers:\n    - image: nginx\n      ports: 80\n"); await page.click("text=해설 >> nth=-1"); await page.waitForSelector(".y-problem");
+  ok("yaml: reports missing required field and type mismatch", (await page.locator(".y-problem").allTextContents()).join("|").includes("필수 필드가 없습니다: name") && (await page.locator(".y-problem").allTextContents()).join("|").includes("타입이 다릅니다"), await page.locator(".y-problem").allTextContents());
+  await page.fill(".y-input", "apiVersion: apps/v9\nkind: Deployment\n"); await page.click("text=해설 >> nth=-1"); await page.waitForTimeout(400);
+  ok("yaml: unknown apiVersion suggests known versions", await page.locator(".notice.warn a", { hasText: "apps/v1" }).count() === 1);
+  await page.fill(".y-input", "a: [1,\n"); await page.click("text=해설 >> nth=-1"); await page.waitForTimeout(300);
+  ok("yaml: syntax error is reported", (await page.locator(".notice.warn").textContent()).includes("YAML 문법 오류"));
+  await shot("yaml");
   await open("#/about", ".prose");
   ok("about: sources and limits", await n(".prose li") >= 12);
 
-  for (const [w, hsh, sel] of [[390, "#/", ".command-card"], [390, "#/c/kubectl/get", ".opt-row"], [390, "#/r/core/core/v1/Pod", ".f-row"], [320, "#/c/helm/install", ".opt-row"], [320, "#/r/core/apps/v1/Deployment?f=spec.template.spec.containers.resources", ".f-row.is-target"], [320, "#/f?q=image", ".cmd-row"]]) {
+  for (const [w, hsh, sel] of [[390, "#/", ".command-card"], [390, "#/c/kubectl/get", ".opt-row"], [390, "#/r/core/core/v1/Pod", ".f-row"], [320, "#/c/helm/install", ".opt-row"], [320, "#/r/core/apps/v1/Deployment?f=spec.template.spec.containers.resources", ".f-row.is-target"], [320, "#/f?q=image", ".cmd-row"], [320, "#/y", ".y-input"]]) {
     await page.setViewportSize({ width: w, height: 800 }); await open(hsh, sel);
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     ok(`no horizontal overflow at ${w}px ${hsh}`, over <= 1, over);

@@ -20,6 +20,12 @@ for n, line in enumerate((ROOT / "content/ko/usage.src.txt").read_text().splitli
         if u in out and out[u] != ko:
             bad.append(f"line {n}: two notes for the same text ({flag})")
         out[u] = ko
+texts = {u for _, u in pairs}
+for f in sorted((ROOT / "content/ko/usage.d").glob("*.json")):   # bulk notes keyed by the exact official text
+    for u, ko in json.loads(f.read_text()).items():
+        if u not in texts:
+            bad.append(f"{f.name}: text not in the reference: {u[:60]}")
+        out.setdefault(u, ko)
 (ROOT / "content/ko/usage.json").write_text(json.dumps(out, ensure_ascii=False, indent=1, sort_keys=True))
 print(f"{len(out)} usage texts with a Korean note; {len(bad)} unmatched")
 print("\n".join(bad))

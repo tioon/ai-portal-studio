@@ -1062,3 +1062,12 @@ a.ex-tok { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-weig
 }
 
 .ex-num { margin-right:8px }
+
+.y-input { min-height:220px; margin-top:6px }
+.y-tools { margin:10px 0 18px }
+.y-value { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:12px; color:#0d5c3a; background:#eef8f2; border-radius:3px; padding:2px 6px; overflow-wrap:anywhere; max-width:100% }
+.f-row.y-bad { background:#fff6f5; box-shadow:inset 3px 0 0 #d6453b }
+.y-problem { margin:5px 0 0; font-size:12.5px; font-weight:600; color:#b3261e }
+.f-row.y-item { padding-top:6px; padding-bottom:6px }
+.f-row.y-item>.f-path { margin-left:0; font-weight:700; color:#34465c }
+@media (max-width:900px) { .topnav { overflow-x:auto } }

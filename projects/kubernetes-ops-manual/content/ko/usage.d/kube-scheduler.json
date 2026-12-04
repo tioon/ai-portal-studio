@@ -1,0 +1,12 @@
+{
+ "DEPRECATED: QPS to use while talking with kubernetes apiserver. This parameter is ignored if a config file is specified in --config.": "(deprecated) API 서버와 통신할 때 쓸 QPS. --config 지정 시 무시됨",
+ "DEPRECATED: burst to use while talking with kubernetes apiserver. This parameter is ignored if a config file is specified in --config.": "(deprecated) API 서버와 통신할 때 허용할 버스트. --config 지정 시 무시됨",
+ "DEPRECATED: content type of requests sent to apiserver. This parameter is ignored if a config file is specified in --config.": "(deprecated) API 서버로 보내는 요청의 content type. --config 지정 시 무시됨",
+ "DEPRECATED: enable block profiling, if profiling is enabled. This parameter is ignored if a config file is specified in --config.": "(deprecated) 프로파일링이 켜져 있을 때 블록 프로파일링 활성화. --config 지정 시 무시됨",
+ "DEPRECATED: enable profiling via web interface host:port/debug/pprof/. This parameter is ignored if a config file is specified in --config.": "(deprecated) host:port/debug/pprof/ 웹 인터페이스로 프로파일링 활성화. --config 지정 시 무시됨",
+ "DEPRECATED: path to kubeconfig file with authorization and master location information. This parameter is ignored if a config file is specified in --config.": "(deprecated) 인증 정보와 마스터 위치가 담긴 kubeconfig 파일 경로. --config 지정 시 무시됨",
+ "DEPRECATED: the maximum time a pod can stay in unschedulablePods. If a pod stays in unschedulablePods for longer than this value, the pod will be moved from unschedulablePods to backoffQ or activeQ. This flag is deprecated and will be removed in a future version.": "(deprecated, 향후 제거 예정) Pod 가 unschedulablePods 에 머물 수 있는 최대 시간. 넘으면 backoffQ 나 activeQ 로 이동",
+ "If set, write the configuration values to this file and exit.": "지정하면 설정값을 이 파일에 쓰고 종료",
+ "The address of the Kubernetes API server (overrides any value in kubeconfig)": "Kubernetes API 서버 주소 (kubeconfig 의 값을 덮어씀)",
+ "The path to the configuration file.": "설정 파일 경로"
+}

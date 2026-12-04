@@ -1,0 +1,13 @@
+{
+ "How much to increase the latest revision after restore": "복원 후 최신 리비전을 얼마나 올릴지 지정",
+ "Human-readable name for the etcd cluster member being restored.": "복원할 etcd 클러스터 멤버의 사람이 읽기 쉬운 이름",
+ "Ignore snapshot integrity hash value (required if copied from data directory)": "스냅샷 무결성 해시 검사를 생략 (데이터 디렉터리에서 복사한 경우 필수)",
+ "Initial cluster token for the restored etcd cluster.": "복원할 etcd 클러스터의 초기 클러스터 토큰",
+ "List of peer URLs for the member being restored.": "복원할 멤버의 peer URL 목록",
+ "Mark the latest revision after restore as the point of scheduled compaction (required if --bump-revision > 0, disallowed otherwise)": "복원 후 최신 리비전을 compaction 예정 지점으로 표시 (--bump-revision > 0 이면 필수, 아니면 사용 불가)",
+ "Optional. If present, defragments a data directory not in use by etcd.": "선택 사항. 지정하면 etcd 가 사용 중이 아닌 데이터 디렉터리를 defragment",
+ "Path to the WAL directory. Uses data directory if none given.": "WAL 디렉터리 경로. 지정하지 않으면 데이터 디렉터리 사용",
+ "Path to the data directory. Uses \\<name\\>.etcd if none given.": "데이터 디렉터리 경로. 지정하지 않으면 <name>.etcd 사용",
+ "Revision number. Default is 0 which means the latest revision.": "리비전 번호. 기본 0 은 최신 리비전을 의미",
+ "The initial cluster configuration for the restored etcd cluster.": "복원할 etcd 클러스터의 초기 클러스터 구성"
+}

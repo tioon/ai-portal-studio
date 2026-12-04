@@ -1,0 +1,17 @@
+{
+ "Address to which the gRPC tracing collector will send spans to (default: `127.0.0.1:4317`)": "gRPC 트레이싱 수집기가 span 을 보낼 주소 (기본 127.0.0.1:4317)",
+ "Enable OpenTelemetry tracing (default: `false`)": "OpenTelemetry 트레이싱 사용 (기본 false)",
+ "Enable debug output": "디버그 출력 사용",
+ "Location of the client config file (default: `/etc/crictl.yaml`). Can be changed by setting `CRI_CONFIG_FILE` environment variable. If not specified and the default does not exist, the program's directory is searched as well": "클라이언트 설정 파일 위치, 기본 /etc/crictl.yaml. CRI_CONFIG_FILE 환경 변수로 변경 가능, 없으면 프로그램 디렉터리도 탐색",
+ "Max retries for connecting to an explicitly set endpoint with exponential backoff (default: `3`, `0` to disable, negative for infinite)": "명시한 엔드포인트 연결의 최대 재시도 횟수, 지수 백오프 적용 (기본 3, 0 은 끔, 음수는 무한)",
+ "Number of samples to collect per million OpenTelemetry spans. Set to 1000000 or -1 to always sample (default: `-1`)": "OpenTelemetry span 백만 개당 수집할 샘플 수. 1000000 또는 -1 이면 항상 샘플링 (기본 -1)",
+ "Set option (can specify multiple or separate values with commas: opt1=val1,opt2=val2)": "옵션 설정 (여러 개 지정 가능, 쉼표로 구분: opt1=val1,opt2=val2)",
+ "Show all option values (default: `false`)": "모든 옵션 값을 표시 (기본 false)",
+ "Show help (default: `false`)": "도움말 표시 (기본 false)",
+ "Show the option value": "옵션 값을 표시",
+ "Timeout of connecting to server in seconds (default: `2s`). 0 or less is interpreted as unset and converted to the default. There is no option for no timeout value set and the smallest supported timeout is `1s`": "서버 연결 타임아웃(초), 기본 2s. 0 이하는 기본값으로 처리되며 무제한은 불가, 최소 1s",
+ "Write a pprof CPU profile to the provided path": "pprof CPU 프로파일을 지정한 경로에 기록",
+ "Write a pprof memory profile to the provided path": "pprof 메모리 프로파일을 지정한 경로에 기록",
+ "print the version information of `crictl`": "crictl 버전 정보 출력",
+ "show help": "도움말 표시"
+}
