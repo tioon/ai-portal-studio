@@ -18,7 +18,7 @@ const OUT = process.env.OUT || ".";
 
   await open("#/", ".command-card");
   ok("home: 94 operation cards", await n(".command-card") === 94, await n(".command-card"));
-  ok("home: sidebar lists tools and packs", await n("#sideNav .category-pill") >= 33, await n("#sideNav .category-pill"));
+  ok("home: sidebar lists tools and packs", await n("#sideNav .category-pill") >= 36, await n("#sideNav .category-pill"));
   await shot("home");
   await page.fill("#searchInput", "drain"); await page.waitForSelector(".cmd-row");
   ok("search: kubectl drain ranks first", (await page.locator(".cmd-row .cmd-name").first().textContent()) === "kubectl drain");
@@ -51,11 +51,15 @@ const OUT = process.env.OUT || ".";
   await open("#/c/kubeadm/init", ".opt-row");
   ok("kubeadm init: flags", await n("#options > .opt-table .opt-row") >= 20);
   await open("#/cli", ".cmd-row");
-  ok("tools page lists every tool", await n(".result-block") === 11, await n(".result-block"));
+  ok("tools page lists every tool", await n(".result-block") === 13, await n(".result-block"));
   await open("#/c/etcdctl/get", ".opt-row");
-  ok("etcdctl get: documented options with a partial-coverage notice", await n("#options .opt-row") >= 10 && await n(".notice.warn") === 1);
-  await open("#/c/crictl/ps", ".notice.warn");
-  ok("crictl ps: says flags are not documented instead of claiming none", (await page.locator("#options .notice").textContent()).includes("--help"));
+  ok("etcdctl get: own flags plus global flags such as --endpoints", await page.locator("#options > .opt-table .opt-row").count() >= 15 && await page.locator('#inherited .opt-flag[data-flag="--endpoints"]').count() === 1 && await n(".notice.warn") === 0);
+  await open("#/c/crictl/ps", ".opt-row");
+  ok("crictl ps: full flag list from the binary", await page.locator("#options > .opt-table .opt-row").count() === 16, await page.locator("#options > .opt-table .opt-row").count());
+  await open("#/c/kustomize/build", ".opt-row");
+  ok("kustomize build: flags and examples", await page.locator("#options > .opt-table .opt-row").count() >= 14 && await n("#examples .example-item") === 3);
+  await open("#/c/nerdctl/run", ".opt-row");
+  ok("nerdctl run: flags with a docs-based notice", await page.locator("#options > .opt-table .opt-row").count() >= 90 && await n(".notice.warn") === 1);
   await open("#/c/kubectl/nope", ".notice.warn");
   ok("unknown command: clear message", true);
 

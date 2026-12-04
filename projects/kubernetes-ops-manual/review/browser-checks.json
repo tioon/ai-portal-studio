@@ -1,7 +1,7 @@
 {
  "base": "http://localhost:4319/projects/kubernetes-ops-manual/",
- "passed": 47,
- "total": 47,
+ "passed": 49,
+ "total": 49,
  "checks": [
   {
    "name": "home: 94 operation cards",
@@ -11,7 +11,7 @@
   {
    "name": "home: sidebar lists tools and packs",
    "pass": true,
-   "detail": 37
+   "detail": 39
   },
   {
    "name": "search: kubectl drain ranks first",
@@ -87,14 +87,23 @@
   {
    "name": "tools page lists every tool",
    "pass": true,
-   "detail": 11
+   "detail": 13
   },
   {
-   "name": "etcdctl get: documented options with a partial-coverage notice",
+   "name": "etcdctl get: own flags plus global flags such as --endpoints",
    "pass": true
   },
   {
-   "name": "crictl ps: says flags are not documented instead of claiming none",
+   "name": "crictl ps: full flag list from the binary",
+   "pass": true,
+   "detail": 16
+  },
+  {
+   "name": "kustomize build: flags and examples",
+   "pass": true
+  },
+  {
+   "name": "nerdctl run: flags with a docs-based notice",
    "pass": true
   },
   {

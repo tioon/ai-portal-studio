@@ -1,0 +1,11 @@
+{
+ "etcdutl": "etcd 데이터 파일을 직접 다루는 관리 도구",
+ "etcdutl completion": "셸 자동 완성 스크립트를 생성",
+ "etcdutl defrag": "etcd 스토리지를 조각 모음",
+ "etcdutl hashkv": "지정한 파일의 KV 이력 해시를 출력",
+ "etcdutl migrate": "데이터 디렉터리 스키마를 다른 etcd 버전에 맞게 마이그레이션",
+ "etcdutl snapshot": "etcd 노드 스냅샷 관리 명령 모음",
+ "etcdutl snapshot restore": "etcd 멤버 스냅샷을 etcd 디렉터리로 복원",
+ "etcdutl snapshot status": "지정한 백엔드 스냅샷 파일의 상태를 조회",
+ "etcdutl version": "etcdutl 버전을 출력"
+}

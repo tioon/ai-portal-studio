@@ -217,6 +217,104 @@ def crictl_doc(path):
     return cmds
 
 
+def example_text(block):
+    """Examples section of a help page -> [[label, code]]; falls back to one block when there are no '#' labels."""
+    ex = examples("```\n" + block.strip("\n") + "\n```")
+    if ex and any(label for label, _ in ex):
+        return ex
+    lines = [l.rstrip() for l in block.strip("\n").splitlines()]
+    indent = min((len(l) - len(l.lstrip()) for l in lines if l.strip()), default=0)
+    body = "\n".join(l[indent:] for l in lines).strip()
+    return [["", body]] if body else []
+
+
+def cobra_help(text, name, shorts):
+    heads = list(re.finditer(r"^(Usage|Aliases|Examples|Available Commands|Flags|Global Flags|Additional help topics|[A-Z][\w -]*[Cc]ommands):?[ \t]*$", text, re.M))
+    sec = {}
+    for i, m in enumerate(heads):
+        sec.setdefault(m.group(1), text[m.end(): heads[i + 1].start() if i + 1 < len(heads) else len(text)])
+    long = text[: heads[0].start()].strip() if heads else text.strip()
+    usage = next((l.strip() for l in sec.get("Usage", "").splitlines() if l.strip()), name)
+    strip_use = lambda b: "\n".join(l for l in b.splitlines() if not l.startswith('Use "'))
+    return {"p": name, "s": shorts.get(name) or (long.splitlines()[0].strip() if long else ""), "l": long, "u": usage,
+            "ex": example_text(sec.get("Examples", "")), "f": cobra_flags("```\n" + strip_use(sec.get("Flags", "")) + "```"),
+            "i": cobra_flags("```\n" + strip_use(sec.get("Global Flags", "")) + "```")}
+
+
+def urfave_help(text, name, shorts):
+    heads = list(re.finditer(r"^([A-Z][A-Z ]+):[ \t]*$", text, re.M))
+    sec = {m.group(1): text[m.end(): heads[i + 1].start() if i + 1 < len(heads) else len(text)] for i, m in enumerate(heads)}
+    flags = []
+    for line in (sec.get("OPTIONS") or sec.get("GLOBAL OPTIONS") or "").splitlines():
+        m = re.match(r"^\s+(-.+?)\s{2,}(\S.*)$", line)
+        if not m:
+            if line.strip() and flags and not line.strip().startswith("-"):
+                flags[-1][4] += " " + line.strip()
+            continue
+        names = re.sub(r"\s*\[.*\]\s*$", "", m.group(1)).split(", ")
+        long = next((n.split()[0] for n in names if n.startswith("--")), names[0].split()[0])
+        short = next((n.split()[0] for n in names if re.match(r"-\w( |$)", n)), "")
+        dm = re.search(r"\(default: (.*?)\)\s*$", m.group(2))
+        flags.append([long, short, "value" if " value" in m.group(1) else "", dm.group(1).strip('"') if dm else "", m.group(2).strip(), 0])
+    nm = re.search(r"^\s+\S.*? - (.*)$", sec.get("NAME", ""), re.M)
+    usage = next((l.strip() for l in sec.get("USAGE", "").splitlines() if l.strip()), name)
+    extra = "\n\n".join(f"{k}:\n{v.rstrip()}" for k, v in sec.items() if k not in ("NAME", "USAGE", "OPTIONS", "GLOBAL OPTIONS", "EXAMPLES", "COMMANDS", "VERSION"))
+    return {"p": name, "s": shorts.get(name) or (nm.group(1).strip() if nm else ""), "l": extra.strip(), "u": usage,
+            "ex": example_text(sec.get("EXAMPLES", "")), "f": flags, "i": []}
+
+
+def help_pages(tool_name, parser):
+    doc = json.loads((CACHE / "help" / tool_name / "pages.json").read_text())
+    pages = doc["pages"]
+    shorts = {}
+    for path, text in pages.items():        # one-line descriptions come from the parent's command list
+        for m in re.finditer(r"^\s{2,}([a-z][\w-]*)(?:, [a-z][\w-]*)*\s+(\S.*)$", text, re.M):
+            if f"{path} {m.group(1)}" in pages:
+                shorts.setdefault(f"{path} {m.group(1)}", m.group(2).strip())
+    return [parser(text, path, shorts) for path, text in pages.items()], doc["version"]
+
+
+def nerdctl_ref(path):
+    """nerdctl docs/command-reference.md: one '### nerdctl <cmd>' section per command with bullet-list flags."""
+    md = path.read_text()
+    bullet = re.compile(r"^- :\w+: (`[^:\n]*?`): ?(.*(?:\n  +.*)*)", re.M)
+
+    def flags(body):
+        out = []
+        for m in bullet.finditer(body):
+            toks = [t.strip() for t in m.group(1).replace("`", "").split(",")]
+            if toks and re.fullmatch(r"[a-z][\w-]+", toks[0]):
+                toks[0] = "--" + toks[0]       # the docs drop the dashes on a few flags
+            if not toks or not toks[0].startswith("-"):
+                continue
+            first = lambda pre: next((t for t in toks if re.match(pre, t)), "")
+            long, short = first(r"--\w"), first(r"-\w(=|$| )")
+            name, _, typ = (long or short).partition("=")
+            usage = " ".join(m.group(2).split())
+            out.append([name.split()[0], short.split("=")[0] if long else "", typ, "", usage, int("deprecated" in usage.lower())])
+        return out
+    glob = flags(md.split("\n## Global flags", 1)[1].split("\n## ")[0])
+    cmds = [{"p": "nerdctl", "s": "Docker-compatible CLI for containerd", "l": "", "u": "nerdctl [GLOBAL FLAGS] COMMAND [OPTIONS]", "ex": [], "f": glob, "i": []}]
+    for chunk in re.split(r"^### ", md.split("\n## Global flags")[0], flags=re.M)[1:]:
+        head, _, body = chunk.partition("\n")
+        m = re.match(r"(?::\w+: )*(nerdctl [a-z][\w -]*)$", head.strip())
+        if not m:
+            continue
+        body = body.split("\n## ")[0]
+        um = re.search(r"^Usage: `([^`]+)`", body, re.M)
+        intro = body.split("Usage:")[0].strip()
+        unimpl = body.find("Unimplemented")
+        cmds.append({"p": m.group(1).strip(), "s": intro.splitlines()[0].strip() if intro else "", "l": intro, "u": um.group(1) if um else m.group(1),
+                     "ex": [], "f": flags(body[:unimpl] if unimpl > 0 else body), "i": glob})
+    seen = {c["p"] for c in cmds}
+    for c in list(cmds):               # parents such as "nerdctl image" have no section of their own
+        parent = c["p"].rsplit(" ", 1)[0]
+        if parent not in seen:
+            seen.add(parent)
+            cmds.append({"p": parent, "s": "", "l": "", "u": f"{parent} COMMAND", "ex": [], "f": [], "i": glob})
+    return cmds
+
+
 def tool(name, title, group, version, source, cmds, note=""):
     cmds.sort(key=lambda c: c["p"])
     names = {c["p"] for c in cmds}
@@ -258,13 +356,32 @@ def main():
     hroot = CACHE / "src/helm/docs/helm"
     tools.append(tool("helm", "Helm", "tool", TOOLS["helm"][0], {**helm_src, "path": "docs/helm"},
                       [helm_page(p, p.stem.replace("_", " ")) for p in sorted(hroot.glob("helm*.md"))]))
-    partial = ("이 도구는 플래그 목록을 자동 생성해 공개하지 않습니다. 아래는 공식 저장소의 문서(사람이 쓴 README)에 적힌 내용이며, "
-               "문서에 없는 플래그는 빠져 있습니다. 전체 목록은 서버에서 --help 로 확인하세요.")
+    ran = "공식 바이너리(SHA-256 검증)의 --help 출력"
     for root in ("etcdctl", "etcdutl"):
-        tools.append(tool(root, root, "tool", TOOLS["etcd"][0], {"repo": "etcd-io/etcd", "commit": src["etcd"]["commit"], "path": f"{root}/README.md"},
-                          etcd_readme(CACHE / f"src/etcd/{root}/README.md", root), partial))
-    tools.append(tool("crictl", "crictl", "tool", TOOLS["crictl"][0], {"repo": "kubernetes-sigs/cri-tools", "commit": src["crictl"]["commit"], "path": "docs/crictl.md"},
-                      crictl_doc(CACHE / "src/crictl/docs/crictl.md"), partial))
+        cmds, ver = help_pages(root, cobra_help)
+        opts = next((c for c in cmds if c["p"] == f"{root} options"), None)
+        glob = cobra_flags("```\n" + opts["l"].split(":", 1)[1] + "```") if opts else []
+        readme = {c["p"]: c["ex"] for c in etcd_readme(CACHE / f"src/etcd/{root}/README.md", root)}
+        for c in cmds:
+            c["i"] = [] if c["p"].endswith(" options") else glob
+            if c["p"].endswith(" options"):
+                c["l"], c["f"] = "The following options can be passed to any command.", glob
+            if not c["ex"]:
+                c["ex"] = readme.get(c["p"], [])
+        tools.append(tool(root, root, "tool", ver, {"repo": "etcd-io/etcd", "commit": src["etcd"]["commit"], "path": root, "how": ran}, cmds))
+    cmds, ver = help_pages("crictl", urfave_help)
+    root = next(c for c in cmds if c["p"] == "crictl")
+    root["ex"] = crictl_doc(CACHE / "src/crictl/docs/crictl.md")[0]["ex"]
+    for c in cmds:
+        if c is not root:
+            c["i"] = [f for f in root["f"] if f[0] not in ("--help", "--version")]
+    tools.append(tool("crictl", "crictl", "tool", ver, {"repo": "kubernetes-sigs/cri-tools", "commit": src["crictl"]["commit"], "path": "", "how": ran}, cmds))
+    cmds, ver = help_pages("kustomize", cobra_help)
+    tools.append(tool("kustomize", "kustomize", "tool", ver, {"repo": "kubernetes-sigs/kustomize", "commit": src["kustomize"]["commit"], "path": "", "how": ran}, cmds))
+    note = ("nerdctl 은 리눅스용 바이너리만 배포되어 여기서 실행할 수 없었습니다. 아래는 공식 저장소의 명령 레퍼런스 문서(사람이 관리하는 문서)에서 "
+            "가져온 것으로, 문서에 없는 플래그는 빠져 있을 수 있습니다. 최종 확인은 서버의 nerdctl <명령> --help 입니다.")
+    tools.append(tool("nerdctl", "nerdctl", "tool", "v2.4.1", {"repo": "containerd/nerdctl", "commit": src["nerdctl"]["commit"], "path": "docs/command-reference.md"},
+                      nerdctl_ref(CACHE / "src/nerdctl/docs/command-reference.md"), note))
     (OUT / "cli-index.json").write_text(json.dumps(tools, ensure_ascii=False, separators=(",", ":")))
 
 

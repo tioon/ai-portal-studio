@@ -5,13 +5,14 @@ Everything under `../data` is generated. Nothing in `app.js` is hard-coded.
 | Step | Script | What it does |
 |---|---|---|
 | 1 | `fetch_docs.py` | Downloads the pinned sources (see `versions.py`) into `~/.cache/k8s-ops-manual` (`KOM_CACHE`). Needs `gh` and `curl`. |
+| 1b | `fetch.py`, `help_dump.py` | Downloads and verifies the client binaries, saves their `--help` text. |
 | 2 | `build_cli.py` | CLI reference → `data/cli/<tool>.json`, `data/cli-index.json` |
 | 3 | `build_api.py` | OpenAPI v3 + CRD manifests → `data/res/**`, `data/res-index.json`, `data/fields.json`. Needs PyYAML. |
 | 4 | `ko_usage.py` | `content/ko/usage.src.txt` → `content/ko/usage.json`, keyed by the exact official text. Fails on a line that matches nothing. |
 | 5 | `build_site.py` | Validates `content/` (cards, Korean notes) against the reference → `data/site.json`. |
-| 6 | `browser_check.cjs` | 47 browser checks (playwright-core + Chrome, local server on :4319). Exits non-zero on failure. |
+| 6 | `browser_check.cjs` | 49 browser checks (playwright-core + Chrome, local server on :4319). Exits non-zero on failure. |
 
-Run: `python3 fetch_docs.py && python3 build_cli.py && python3 build_api.py && python3 ko_usage.py && python3 build_site.py`
+Run: `python3 fetch_docs.py && python3 fetch.py && python3 help_dump.py && python3 build_cli.py && python3 build_api.py && python3 ko_usage.py && python3 build_site.py`
 
 ## Sources
 
@@ -22,12 +23,11 @@ Run: `python3 fetch_docs.py && python3 build_cli.py && python3 build_api.py && p
 - **Configuration files** (KubeletConfiguration, kubeadm, kubeconfig, ...) — the generated config API reference in
   `kubernetes/website` (`build_config.py`, called from `build_api.py`).
 - **CRDs** — CRD manifests of each project at its release tag (list in `versions.py`).
-- **etcdctl, etcdutl, crictl** — hand-written docs in their repositories at the release tag. These tools do not publish a
-  generated flag list, so the pack holds only what the docs mention and is marked `partial`.
-
-`fetch.py` downloads the official client binaries and verifies their SHA-256, but nothing in the build runs them: the
-pack is built from published text only. Running `<tool> --help` over those binaries would give complete flag lists for
-the `partial` tools and for kustomize.
+- **etcdctl, etcdutl, crictl, kustomize** — these projects do not publish a generated flag reference, so
+  `fetch.py` downloads the official client binaries (SHA-256 checked against the publisher's checksum file) and
+  `help_dump.py` runs `--help` on every subcommand and stores the raw text in the cache. `build_cli.py` parses that text.
+  Only help output is requested; nothing contacts a cluster or a runtime. The binaries are the macOS arm64 builds.
+- **nerdctl** — `docs/command-reference.md` at the release tag (Linux-only binary, not run). Marked `partial`.
 
 Versions are "latest stable on `AS_OF`" (`versions.py`). To move to a newer release, change the pins and rerun.
 

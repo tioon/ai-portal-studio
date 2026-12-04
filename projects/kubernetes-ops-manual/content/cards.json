@@ -3782,8 +3782,8 @@
      "desc": "스냅샷 저장"
     },
     {
-     "flag": "snapshot restore",
-     "desc": "스냅샷 복원"
+     "flag": "etcdutl snapshot restore",
+     "desc": "스냅샷에서 데이터 디렉터리를 복구 (etcd 3.6부터 etcdctl 이 아니라 etcdutl 로 실행)"
     }
    ],
    "examples": [
@@ -3793,7 +3793,7 @@
     },
     {
      "label": "복원",
-     "code": "etcdctl snapshot restore snapshot.db"
+     "code": "etcdutl snapshot restore snapshot.db --data-dir /var/lib/etcd-restore"
     }
    ],
    "warnings": [

@@ -31,6 +31,7 @@ SOURCES = {
     "etcd": ("etcd-io/etcd", "v3.7.2", r"^(etcdctl|etcdutl)/README\.md$"),
     "crictl": ("kubernetes-sigs/cri-tools", "v1.37.0", r"^docs/crictl\.(md|1)$"),
     "kustomize": ("kubernetes-sigs/kustomize", "kustomize/v5.8.2", r"^site/content/en/docs/Reference/.*\.md$"),
+    "nerdctl": ("containerd/nerdctl", "v2.4.1", r"^docs/command-reference\.md$"),
 }
 # CRD packs: key -> (title, repo, tag, regex of CRD manifests)
 CRDS = {

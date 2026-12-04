@@ -168,7 +168,7 @@ function commandRow(path, tool, row) {
     h("span", { class: "cmd-name", style: `padding-left:${Math.max(0, depth - 1) * 14}px` }, path),
     h("span", { class: "cmd-desc" }, ko || row[1] || "—", ko ? h("small", { class: "en" }, row[1]) : null),
     h("span", { class: "cmd-meta" }, row[3] ? h("span", { class: "badge b-ex" }, `예시 ${row[3]}`) : null,
-      tool.partial ? h("span", { class: "badge b-warn", title: "공식 문서에 적힌 범위만 수집" }, "일부") : null, h("span", { class: "badge" }, `${tool.title} ${tool.version}`), h("span", { class: "nopt" }, row[2] ? `플래그 ${row[2]}` : "")));
+      tool.partial ? h("span", { class: "badge b-warn", title: "바이너리가 아니라 공식 문서에서 수집" }, "문서 기준") : null, h("span", { class: "badge" }, `${tool.title} ${tool.version}`), h("span", { class: "nopt" }, row[2] ? `플래그 ${row[2]}` : "")));
 }
 function kindRow(k) {
   const r = k.row, ko = S.ko.kinds[r[2]];
@@ -295,7 +295,7 @@ async function viewCommand(path) {
     h("section", { class: "intro cmd-intro" }, h("h1", { class: "mono" }, path),
       h("p", { class: "lede" }, ko || cmd.s), ko ? h("p", { class: "muted en-line" }, cmd.s) : null,
       h("dl", { class: "prov" }, h("dt", { class: "is-shown" }, `${tool.title} ${tool.version}`),
-        h("dd", {}, tool.note ? "공식 저장소 문서 · " : "공식 레퍼런스 원문 · ", h("a", { href: ghUrl(tool.source), target: "_blank", rel: "noopener" }, `${tool.source.repo}@${tool.source.commit.slice(0, 10)} ↗`)))),
+        h("dd", {}, tool.note ? "공식 저장소 문서 · " : tool.source.how ? `${tool.source.how} · ` : "공식 레퍼런스 원문 · ", h("a", { href: ghUrl(tool.source), target: "_blank", rel: "noopener" }, `${tool.source.repo}@${tool.source.commit.slice(0, 10)} ↗`)))),
     tool.note ? h("div", { class: "notice warn" }, tool.note) : null);
 
   const picked = [];
@@ -557,7 +557,7 @@ async function viewExplain(q) {
   const run = () => { location.hash = `#/x?q=${encodeURIComponent(input.value.trim())}`; };
   input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); run(); } });
   view.append(h("div", { class: "breadcrumb" }, "명령줄 해설"),
-    h("section", { class: "intro" }, h("h1", {}, "명령줄 해설"), h("p", { class: "lede" }, "kubectl · kubeadm · helm 명령을 붙여 넣으면 하위 명령과 플래그를 공식 레퍼런스와 대조해 풀어 줍니다.")),
+    h("section", { class: "intro" }, h("h1", {}, "명령줄 해설"), h("p", { class: "lede" }, "kubectl · helm · kubeadm · crictl · etcdctl · kustomize · nerdctl 명령을 붙여 넣으면 하위 명령과 플래그를 레퍼런스와 대조해 풀어 줍니다.")),
     h("div", { class: "explain-form" }, input, h("button", { class: "button", type: "button", onclick: run }, "해설")));
   if (!q) {
     view.append(h("p", { class: "muted" }, "예시: ", ["kubectl get pods -A -o wide --field-selector status.phase!=Running", "kubectl drain node-1 --ignore-daemonsets --delete-emptydir-data", "helm upgrade --install api ./chart -n prod -f values.yaml --wait"]
@@ -707,6 +707,8 @@ function viewAbout() {
       h("ul", {},
         li(h("strong", {}, `kubectl · kubeadm · kubelet · kube-apiserver 등 (${m.k8s})`), " — ", src("website"), ` 의 자동 생성 레퍼런스 ${m.sources.website.files}개 파일. 이 문서들은 각 바이너리의 플래그 정의에서 Kubernetes 프로젝트가 직접 생성합니다.`),
         li(h("strong", {}, `Helm ${m.versions.helm}`), " — ", src("helm"), " 의 명령 레퍼런스(역시 바이너리에서 자동 생성)."),
+        li(h("strong", {}, "etcdctl · etcdutl · crictl · kustomize"), " — 각 프로젝트가 배포한 공식 바이너리를 SHA-256으로 검증한 뒤, 모든 하위 명령에 --help 를 실행해 얻은 출력입니다. macOS(arm64)용 바이너리에서 뽑았으므로 리눅스 전용 플래그가 있다면 빠질 수 있습니다."),
+        li(h("strong", {}, "nerdctl"), " — ", src("nerdctl"), " 의 명령 레퍼런스 문서. 리눅스용 바이너리만 배포되어 실행하지 못했습니다."),
         li(h("strong", {}, "API 리소스"), " — ", src("openapi"), " 의 OpenAPI v3 스펙. API 서버가 실제로 검증에 쓰는 것과 같은 스키마입니다."),
         li(h("strong", {}, "설정 파일"), " — KubeletConfiguration, kubeadm 설정, kubeconfig 등은 같은 website 저장소의 설정 API 레퍼런스(자동 생성)에서 가져왔습니다."),
         li(h("strong", {}, "CRD"), " — ", RES.filter((p) => p.id !== "core" && p.id !== "config").map((p, i) => [i ? ", " : "", h("a", { href: ghUrl(p), target: "_blank", rel: "noopener" }, `${p.title} ${p.ref}`)]), " 의 CRD 매니페스트."),
@@ -720,8 +722,8 @@ function viewAbout() {
     h("section", { class: "block prose" }, h("h2", {}, "한계"),
       h("ul", {},
         li("패치 버전: 레퍼런스 문서는 마이너 버전(1.37) 단위로 생성됩니다. 패치 릴리스 사이에 플래그가 바뀌는 일은 드물지만, 최종 확인은 서버의 --help 입니다."),
-        li(`일부만 수집: ${CLI.filter((t) => t.partial).map((t) => t.title).join(", ")} 는 플래그 목록을 자동 생성해 공개하지 않아, 공식 저장소 문서에 적힌 명령·옵션만 담았습니다. 빠진 플래그가 있습니다.`),
-        li(`수집 범위 밖: ${m.cards_outside_pack.join(", ")} 는 운영 카드에만 있습니다. kustomize 빌드 옵션은 kubectl kustomize 페이지에서 볼 수 있습니다.`),
+        li(`문서 기준: ${CLI.filter((t) => t.partial).map((t) => t.title).join(", ")} 는 바이너리가 아니라 공식 저장소의 문서에서 가져왔습니다. 문서에 없는 플래그는 빠져 있을 수 있습니다.`),
+        li(`수집 범위 밖: ${m.cards_outside_pack.join(", ")} 는 운영 카드에만 있습니다.`),
         li("kubectl 플러그인(krew), 클라우드 벤더 CLI, OpenShift oc 는 포함하지 않습니다."),
         li("CRD는 위에 적은 프로젝트·버전의 것만 있습니다. 클러스터에 실제 설치된 버전은 kubectl get crd 로 확인하세요."),
         li("리소스 종류의 줄임 이름(po, deploy 등)은 OpenAPI 스펙에 없어서 기본 리소스에는 표시되지 않습니다. kubectl api-resources 로 확인할 수 있습니다."),

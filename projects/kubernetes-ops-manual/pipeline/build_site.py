@@ -38,14 +38,20 @@ def main():
 
     def resolve(tokens):
         """tokens of one simple command -> (command path or None, flags used)"""
+        while tokens and re.match(r"^[A-Za-z_]\w*=", tokens[0]):
+            tokens = tokens[1:]            # leading VAR=value
         if not tokens or tokens[0] not in tools:
-            return None, []
+            return (tokens[0] if tokens else None), None
         cmds = tools[tokens[0]]
         path, i = tokens[0], 1
-        while i < len(tokens) and f"{path} {tokens[i]}" in cmds:
-            path = f"{path} {tokens[i]}"; i += 1
+        while i < len(tokens):             # global flags may come before the subcommand
+            if f"{path} {tokens[i]}" in cmds:
+                path = f"{path} {tokens[i]}"
+            elif not tokens[i].startswith("-"):
+                break
+            i += 1
         flags = []
-        for tok in tokens[i:]:
+        for tok in tokens[1:]:
             if tok == "--":
                 break
             m = FLAG.match(tok)
@@ -75,10 +81,11 @@ def main():
         for line in lines:
             for seg in segments(line.replace("\\\n", " ")):
                 path, flags = resolve(seg)
-                if path is None:
-                    if seg[0] in ("crictl", "etcdctl", "etcdutl", "kustomize", "minikube", "kind", "ctr", "nerdctl"):
-                        outside.add(seg[0])
+                if flags is None:
+                    if path in ("minikube", "kind", "ctr"):
+                        outside.add(path)
                     continue
+                seg = path.split()
                 if path not in primary:
                     primary.append(path)
                 for fl in ([] if seg[0] in partial else flags):
@@ -101,7 +108,11 @@ def main():
             unconfirmed += [f"{card['id']}: {b}" for b in sorted(set(bad))]
 
     dropped = []
-    short = {k: v for k, v in load(ROOT / "content/ko/short.json", {}).items() if any(k in c for c in tools.values()) or dropped.append(f"short: {k}")}
+    short_src = load(ROOT / "content/ko/short.json", {})
+    for f in sorted((ROOT / "content/ko/short.d").glob("*.json")):
+        for k, v in json.loads(f.read_text()).items():
+            short_src.setdefault(k, v)
+    short = {k: v for k, v in short_src.items() if any(k in c for c in tools.values()) or dropped.append(f"short: {k}")}
     usage = {k: v for k, v in load(ROOT / "content/ko/usage.json", {}).items() if k in usages or dropped.append(f"usage: {k[:60]}")}
     kind = {k: v for k, v in load(ROOT / "content/ko/kinds.json", {}).items() if k in kinds or dropped.append(f"kind: {k}")}
 
