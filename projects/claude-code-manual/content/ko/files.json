@@ -1,0 +1,86 @@
+{
+ ".mcp.json": {
+  "h": "df008fc849",
+  "ko": "팀이 공유하는 MCP 서버를 정의합니다."
+ },
+ ".worktreeinclude": {
+  "h": "1f2f18e6ad",
+  "ko": "새 워크트리에 복사해 넣을 gitignore 대상 파일을 지정합니다."
+ },
+ "CLAUDE.md": {
+  "h": "4b4099f0d0",
+  "ko": "세션마다 불러오는 지침입니다."
+ },
+ "agent-memory/<name>/": {
+  "h": "efac92e2aa",
+  "ko": "서브에이전트의 영구 메모리입니다."
+ },
+ "agents/*.md": {
+  "h": "27fae0ee8d",
+  "ko": "자체 프롬프트와 도구를 가진 서브에이전트 정의입니다."
+ },
+ "commands/*.md": {
+  "h": "0bfd551fc6",
+  "ko": "파일 하나로 된 프롬프트이며, 스킬과 같은 방식으로 동작합니다."
+ },
+ "frontmatter|agents/*.md": {
+  "h": "28c9139bf3",
+  "ko": "쓸 수 있는 프런트매터 필드는 `name`, `description`, `tools`, `disallowedTools`, `model`, `permissionMode`, `maxTurns`, `autoCompactWindow`, `skills`, `mcpServers`, `hooks`, `memory`, `background`, `effort`, `isolation`, `color`, `initialPrompt`, `omitClaudeMd`, `experimental`입니다."
+ },
+ "frontmatter|commands/*.md": {
+  "h": "9e5b70d3e7",
+  "ko": "스킬 필드 중 `name`과 `paths`를 뺀 나머지를 쓸 수 있습니다."
+ },
+ "frontmatter|output-styles/*.md": {
+  "h": "c55684d37e",
+  "ko": "쓸 수 있는 프런트매터 필드는 `name`, `description`, `keep-coding-instructions`, `force-for-plugin`입니다."
+ },
+ "frontmatter|rules/*.md": {
+  "h": "6884b68da8",
+  "ko": "쓸 수 있는 프런트매터 필드는 `paths`입니다."
+ },
+ "frontmatter|skills/<name>/SKILL.md": {
+  "h": "120ed5a434",
+  "ko": "쓸 수 있는 프런트매터 필드는 `name`, `description`, `when_to_use`, `argument-hint`, `arguments`, `disable-model-invocation`, `user-invocable`, `allowed-tools`, `disallowed-tools`, `model`, `effort`, `context`, `agent`, `background`, `hooks`, `paths`, `shell`, `metadata`, `license`, `compatibility`입니다."
+ },
+ "keybindings.json": {
+  "h": "41e194ff2a",
+  "ko": "사용자 정의 키보드 단축키를 담습니다."
+ },
+ "output-styles/*.md": {
+  "h": "9b781b8c04",
+  "ko": "Claude가 일하는 방식을 조정하는 사용자 정의 지침 모음입니다."
+ },
+ "projects/<project>/memory/": {
+  "h": "1f2b42256a",
+  "ko": "자동 메모리로, Claude가 세션을 넘어 자신에게 남기는 메모입니다."
+ },
+ "rules/*.md": {
+  "h": "51cbcc2776",
+  "ko": "주제별로 나눈 지침이며, 필요하면 특정 경로에만 적용되게 할 수 있습니다."
+ },
+ "settings.json": {
+  "h": "3e826153a2",
+  "ko": "권한, 훅, 환경 변수, 모델 기본값을 담습니다."
+ },
+ "settings.local.json": {
+  "h": "75ad9a8d0e",
+  "ko": "개인용으로 덮어쓰는 설정입니다. Claude Code가 이 파일에 설정을 저장할 때 gitignore에 추가됩니다."
+ },
+ "skills/<name>/SKILL.md": {
+  "h": "301d581159",
+  "ko": "재사용할 수 있는 프롬프트로, `/name`으로 호출하거나 자동으로 호출됩니다."
+ },
+ "themes/*.json": {
+  "h": "be14eebb05",
+  "ko": "사용자 정의 색상 테마입니다."
+ },
+ "workflows/*.js": {
+  "h": "b95d52da6d",
+  "ko": "Claude가 작성하고 `/workflows`에서 저장한 동적 워크플로 스크립트입니다. 저장된 워크플로는 각각 `/<name>` 명령으로 실행됩니다."
+ },
+ "~/.claude.json": {
+  "h": "694b6ac1df",
+  "ko": "앱 상태, 계정 정보, UI 토글, 개인 MCP 서버를 담습니다. 파일이 없으면 세션을 시작하거나 `claude auth status` 같은 하위 명령을 실행할 때 Claude Code가 만들지만, `--version`이나 `--help`로는 만들지 않습니다."
+ }
+}

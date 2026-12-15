@@ -76,5 +76,19 @@
       "man",
       "reference"
     ]
+  },
+  {
+    "id": "claude-code-manual",
+    "name": "Claude Code CLI Manual",
+    "description": "Claude Code CLI 한국어 레퍼런스입니다. claude 명령과 플래그, 슬래시 명령, 설정 키, 환경 변수, 훅, 권한, 오류 메시지를 공식 도움말·문서에서 뽑아 한국어로 설명합니다.",
+    "url": "./projects/claude-code-manual/",
+    "status": "live",
+    "tags": [
+      "claude-code",
+      "cli",
+      "reference",
+      "settings",
+      "hooks"
+    ]
   }
 ]

@@ -1,0 +1,328 @@
+{
+ "base": "http://localhost:4319/projects/claude-code-manual/",
+ "checked": "2026-12-15",
+ "passed": 64,
+ "total": 64,
+ "results": [
+  {
+   "name": "home: one tile per section",
+   "ok": true,
+   "detail": "12"
+  },
+  {
+   "name": "home: every task card is drawn",
+   "ok": true,
+   "detail": "33"
+  },
+  {
+   "name": "home: version chip shows the help version",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "sidebar: lists every section",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "search '--resume' finds the exact entry",
+   "ok": true,
+   "detail": "-r, --resume [value] | -n, --name <name> | --desktop"
+  },
+  {
+   "name": "search '/compact' finds the exact entry",
+   "ok": true,
+   "detail": "/compact [instructions] | /clear [name] | autoCompactEnabled"
+  },
+  {
+   "name": "search 'permissions.allow' finds the exact entry",
+   "ok": true,
+   "detail": "permissions.allow | managedSourcesBehavior | Protected paths"
+  },
+  {
+   "name": "search 'ANTHROPIC_API_KEY' finds the exact entry",
+   "ok": true,
+   "detail": "--bare | allowedAdminConsoleOrgUUIDs | ANTHROPIC_API_KEY"
+  },
+  {
+   "name": "search 'PreToolUse' finds the exact entry",
+   "ok": true,
+   "detail": "PreToolUse | if | effort"
+  },
+  {
+   "name": "search '권한 모드' (Korean) returns entries",
+   "ok": true,
+   "detail": "45"
+  },
+  {
+   "name": "search '워크트리' (Korean) returns entries",
+   "ok": true,
+   "detail": "31"
+  },
+  {
+   "name": "search '샌드박스' (Korean) returns entries",
+   "ok": true,
+   "detail": "35"
+  },
+  {
+   "name": "search '로그인' (Korean) returns entries",
+   "ok": true,
+   "detail": "36"
+  },
+  {
+   "name": "search '컴팩션' (Korean) returns entries",
+   "ok": true,
+   "detail": "28"
+  },
+  {
+   "name": "search with no match says so",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "commands: list has every command",
+   "ok": true,
+   "detail": "64"
+  },
+  {
+   "name": "root command: flags listed",
+   "ok": true,
+   "detail": "85"
+  },
+  {
+   "name": "root command: subcommands listed",
+   "ok": true,
+   "detail": "21"
+  },
+  {
+   "name": "root command: flag filter narrows the list",
+   "ok": true,
+   "detail": "11"
+  },
+  {
+   "name": "mcp add: 8 flags",
+   "ok": true,
+   "detail": "8"
+  },
+  {
+   "name": "mcp add: examples from the help page",
+   "ok": true,
+   "detail": "5"
+  },
+  {
+   "name": "mcp add: builder adds a picked flag",
+   "ok": true,
+   "detail": "claude mcp add --callback-port <port>"
+  },
+  {
+   "name": "flag deep link highlights the flag",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "nested command: subcommands",
+   "ok": true,
+   "detail": "4"
+  },
+  {
+   "name": "unknown command: notice",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "section slash: all 130 entries",
+   "ok": true,
+   "detail": "130"
+  },
+  {
+   "name": "section settings: all 261 entries",
+   "ok": true,
+   "detail": "261"
+  },
+  {
+   "name": "section env: all 431 entries",
+   "ok": true,
+   "detail": "431"
+  },
+  {
+   "name": "section tools: all 54 entries",
+   "ok": true,
+   "detail": "54"
+  },
+  {
+   "name": "section keys: all 300 entries",
+   "ok": true,
+   "detail": "300"
+  },
+  {
+   "name": "section hooks: all 78 entries",
+   "ok": true,
+   "detail": "78"
+  },
+  {
+   "name": "section perm: all 52 entries",
+   "ok": true,
+   "detail": "52"
+  },
+  {
+   "name": "section files: all 21 entries",
+   "ok": true,
+   "detail": "21"
+  },
+  {
+   "name": "section errors: all 311 entries",
+   "ok": true,
+   "detail": "311"
+  },
+  {
+   "name": "section glossary: all 64 entries",
+   "ok": true,
+   "detail": "64"
+  },
+  {
+   "name": "section docs: all 157 entries",
+   "ok": true,
+   "detail": "157"
+  },
+  {
+   "name": "settings: filter narrows the list",
+   "ok": true,
+   "detail": "41"
+  },
+  {
+   "name": "settings: group chip filters",
+   "ok": true,
+   "detail": "23"
+  },
+  {
+   "name": "entry deep link highlights the entry",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "settings entry shows type, default and example",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "errors: entries carry a fix",
+   "ok": true,
+   "detail": "311"
+  },
+  {
+   "name": "notes link to other entries",
+   "ok": true,
+   "detail": "897"
+  },
+  {
+   "name": "no entry without a Korean note (errors)",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "explain: pipe + print + output format, nothing unknown",
+   "ok": true,
+   "detail": "cat logs.txt ¦ claude ¦ -p ¦ explain these errors ¦ --output-format json"
+  },
+  {
+   "name": "explain: unknown flag is flagged",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "explain: value outside the allowed list is flagged",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "explain: --flag=value form",
+   "ok": true,
+   "detail": "claude ¦ --permission-mode=plan ¦ -c"
+  },
+  {
+   "name": "explain: subcommand flags and arguments",
+   "ok": true,
+   "detail": "claude ¦ mcp ¦ add ¦ --transport http ¦ sentry ¦ https://mcp.sentry.dev/mcp"
+  },
+  {
+   "name": "explain: variadic flag takes several values",
+   "ok": true,
+   "detail": "claude ¦ --allowedTools Bash(git *) Edit ¦ -w feature"
+  },
+  {
+   "name": "explain: env prefix and command aliases",
+   "ok": true,
+   "detail": "ANTHROPIC_MODEL=opus ¦ claude ¦ plugins ¦ i ¦ foo@bar"
+  },
+  {
+   "name": "explain: -- ends option parsing",
+   "ok": true,
+   "detail": "claude ¦ mcp ¦ add ¦ my-server ¦ -e API_KEY=xxx ¦ -- ¦ node ./my-server.js"
+  },
+  {
+   "name": "explain: non-claude command is labelled, not failed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "settings file: sample is explained",
+   "ok": true,
+   "detail": "15"
+  },
+  {
+   "name": "settings file: misspelled key and unknown tool are flagged",
+   "ok": true,
+   "detail": "2"
+  },
+  {
+   "name": "settings file: JSON syntax error is reported",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "changelog: every version listed",
+   "ok": true,
+   "detail": "458"
+  },
+  {
+   "name": "about: sources and limits",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "card category filter",
+   "ok": true,
+   "detail": "3"
+  },
+  {
+   "name": "cards: flags verified against the reference",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile 390px: no sideways scroll on #/",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "mobile 390px: no sideways scroll on #/c",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "mobile 390px: no sideways scroll on #/s/settings",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "mobile 390px: no sideways scroll on #/x?q=claude%20-p%20hi",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "no console errors",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}
