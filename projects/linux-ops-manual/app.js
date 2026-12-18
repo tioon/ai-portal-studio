@@ -184,7 +184,7 @@ function cardHaystack(card, d) {
   if (!card._hay) card._hay = {};
   if (!card._hay[d]) {
     const v = card[d];
-    card._hay[d] = [pick(card.title, d), card.summary, pick(card.command, d), card.topic, ...(card.keywords || []), v.diff,
+    card._hay[d] = [pick(card.title, d), card.summary, card.id === "vi-vim" ? "편집 단축키" : "", pick(card.command, d), card.topic, ...(card.keywords || []), v.diff,
       ...v.options.map((o) => `${o.flag} ${o.desc}`), ...v.examples.map((e) => `${e.label} ${e.code}`), ...v.warnings,
       CUR.categories.find((c) => c.id === card.topic)?.label || ""].join(" ").toLowerCase();
   }
@@ -271,8 +271,10 @@ function optionItems(card, d) {
 }
 function renderCard(card, d, open) {
   const v = card[d];
-  const links = card.cmds[d].primary.map((id) => h("a", { class: "man-link", href: cmdHref(id) }, h("span", { class: "mono" }, id.replace(/\.\d$/, "")), " 전체 옵션", h("span", { "aria-hidden": "true" }, " →")));
-  const related = card.cmds[d].related.slice(0, 12).map((id) => h("a", { href: cmdHref(id) }, id.replace(/\.\d$/, "")));
+  const isVim = card.id === "vi-vim";
+  const links = card.cmds[d].primary.map((id) => h("a", { class: "man-link", href: cmdHref(id) }, h("span", { class: "mono" }, id.replace(/\.\d$/, "")), isVim ? " 편집 단축키 · 전체 옵션" : " 전체 옵션", h("span", { "aria-hidden": "true" }, " →")));
+  // In-editor keys such as dd and w are not related shell commands.
+  const related = isVim ? [] : card.cmds[d].related.slice(0, 12).map((id) => h("a", { href: cmdHref(id) }, id.replace(/\.\d$/, "")));
   return h("article", { class: "command-card", id: `card-${card.id}` },
     h("div", { class: "card-head" }, h("div", {}, h("h3", {}, pick(card.title, d)), h("p", { class: "summary" }, card.summary))),
     codeLine(pick(card.command, d)),
@@ -367,6 +369,104 @@ function exampleLine(tpl) {
   return h("div", { class: "command-line copyable" }, code, btn);
 }
 
+/* Vim's in-editor commands are separate from the shell option builder.
+   Load only on vi/vim pages. A slow or failed download must leave man(1) usable. */
+async function showVimKeys(section) {
+  const sources = h("details", { class: "vk-help" },
+    h("summary", {}, "키 표기법 · vi 지원 범위 · 출처"),
+    h("p", {}, "Ctrl-W w는 Ctrl과 W를 함께 누른 뒤 손을 떼고 w를 누릅니다. <CR>은 Enter, <BS>는 Backspace입니다. {char}는 문자, {count}는 숫자, {motion}은 이동 키로 바꿔 쓰세요."),
+    h("p", {}, "예를 들어 3dw는 3번 × 삭제(d) × 다음 단어까지(w)입니다. ciw는 변경(c)과 단어 안쪽(iw)을 조합합니다. dd처럼 같은 연산자를 두 번 누르면 줄 전체에 적용됩니다."),
+    h("p", {}, "Vim 8.2 기본 키 기준입니다. 전통 vi, vim-minimal, vim-tiny, 사용자 매핑에 따라 다를 수 있습니다. :version으로 지원 기능을, :help index로 설치된 버전의 색인을 확인하세요."),
+    h("p", {}, "Vim Reference Manual · Bram Moolenaar · 모드별 키와 Ex 명령 색인 ",
+      ["8.2.2637", "8.2.3995"].map((v) => h("a", { href: `https://github.com/vim/vim/blob/v${v}/runtime/doc/index.txt`, target: "_blank", rel: "noopener" }, `v${v} ↗ `)),
+      "· 한국어 설명과 실전 예시는 별도로 작성했습니다. 색인 수에는 모드별 중복 키와 별칭이 포함됩니다."));
+  try {
+    const response = await fetch("./content/vim-keys.json");
+    if (!response.ok) throw new Error(response.status);
+    const { examples, index } = await response.json();
+    const filter = h("input", { type: "search", class: "opt-filter", placeholder: "단축키 검색  예) dd, :wq, 복사, 주석", "aria-label": "편집 단축키 검색", spellcheck: "false", autocapitalize: "off", autocomplete: "off" });
+    const scope = h("select", { "aria-label": "편집 작업 또는 모드" }, h("option", { value: "" }, "모든 작업과 모드"));
+    const rows = [];
+    for (const [label, groups] of [["실전 예시", examples], ["명령 색인", index]]) {
+      const options = h("optgroup", { label });
+      for (const [group, entries] of Object.entries(groups)) {
+        options.append(h("option", { value: group }, `${group} (${entries.length})`));
+        for (const [notation, note, version] of entries) {
+          // Ex optional suffixes are shown as two usable commands, e.g. :w[rite] → :write, :w.
+          const ex = group === "Ex 명령";
+          const key = ex ? notation.replace(/[\[\]]/g, "") : notation;
+          const short = ex ? notation.replace(/\[.*?\]/, "") : key;
+          const plain = key.replace(/<CR>/g, "Enter").replace(/<([A-Za-z]+)>/g, "$1");
+          const text = [key, short, plain, note].join(" ").toLowerCase();
+          rows.push({ group, label, key, short, note, version, plain, text });
+        }
+      }
+      scope.append(options);
+    }
+
+    const status = h("span", { class: "result-count", role: "status" });
+    const results = h("div", { class: "vk-results" });
+    const more = h("button", { type: "button", class: "vk-more" });
+    const shortcuts = h("div", { class: "vk-shortcuts" });
+    const reset = () => { filter.value = ""; scope.value = ""; update(); };
+    for (const [title, group] of [["자주 쓰는 키", ""], ["삭제·복사", "삭제·복사·수정"], ["여러 줄", "여러 줄·들여쓰기"], ["검색·치환", "검색·치환"], ["저장·설정", "저장·설정"], ["전체 색인", "index"]]) {
+      shortcuts.append(h("button", { type: "button", "data-group": group, onclick: () => {
+        filter.value = ""; scope.value = group; update();
+      } }, title));
+    }
+    const total = Object.values(index).flat().length;
+    scope.firstElementChild.after(h("option", { value: "index" }, `전체 색인 (${total})`));
+    const exampleCount = rows.length - total;
+    const heading = h("div", { class: "section-head" }, h("h2", {}, "vi / Vim 편집 단축키"), status);
+    let matches, offset;
+    function appendRows() {
+      const batch = matches.slice(offset, offset + 30);
+      results.append(...batch.map(({ key, short, note, group, version }) =>
+        h("div", { class: "vk-row" },
+          h("div", { class: "vk-keys" }, h("kbd", {}, key), short !== key ? h("kbd", { title: "축약형" }, short) : null),
+          h("span", { class: "vk-group" }, group),
+          h("div", {}, note, version === "u" ? h("small", {}, "8.2.3995 색인에만 수록") : null))));
+      offset += batch.length;
+      more.hidden = offset >= matches.length;
+      more.textContent = `더 보기 (${offset} / ${matches.length})`;
+    }
+    function update() {
+      const q = filter.value.trim().replace(/ctrl[+\- ]([a-z])/gi, (_, c) => "Ctrl-" + c.toUpperCase());
+      const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+      const group = scope.value || (q ? "" : "기본");
+      const rank = (r) => [r.key, r.short, r.plain].includes(q) ? 0 :
+        r.key.startsWith(q) ? 1 : r.key.toLowerCase().startsWith(q.toLowerCase()) ? 2 :
+        terms.every((term) => r.text.includes(term)) ? 3 : 4;
+      matches = rows.filter((r) => {
+        if (group === "index" ? r.label !== "명령 색인" : group && group !== r.group) return false;
+        if (!q) return true;
+        return terms.every((term) => r.text.includes(term) || r.group.toLowerCase().includes(term));
+      });
+      if (q) matches.sort((a, b) => rank(a) - rank(b));
+      for (const button of shortcuts.children) {
+        button.setAttribute("aria-pressed", String((button.dataset.group || "기본") === group));
+      }
+      status.textContent = !scope.value && !q ? `예시 ${exampleCount}개 · 색인 ${total.toLocaleString("ko-KR")}개` : `${matches.length.toLocaleString("ko-KR")}개 일치`;
+      results.replaceChildren();
+      offset = 0;
+      appendRows();
+      if (!matches.length) results.append(h("p", { class: "small-note" }, "일치하는 항목이 없습니다. ",
+        h("button", { type: "button", onclick: () => { reset(); filter.focus(); } }, "검색 초기화")));
+    }
+    filter.addEventListener("input", update);
+    scope.addEventListener("change", update);
+    more.addEventListener("click", appendRows);
+    section.replaceChildren(heading,
+      h("p", { class: "vk-start" }, "일반 모드로 돌아갈 때는 ", h("kbd", {}, "Esc"), "를 누르세요. 대소문자를 구분하고 ", h("code", {}, ": / ?"), "로 시작하는 명령은 Enter로 실행합니다."),
+      h("div", { class: "vk-tools" }, filter, scope),
+      shortcuts, results, more, sources);
+    update();
+  } catch {
+    section.replaceChildren(h("h2", {}, "vi / Vim 편집 단축키"),
+      h("p", {}, "단축키를 불러오지 못했습니다. ", h("button", { type: "button", onclick: () => showVimKeys(section) }, "다시 시도")), sources);
+  }
+}
+
 async function viewCommand(id, from) {
   const row = byId.get(id);
   if (!row) { view.append(h("div", { class: "notice warn" }, `“${id}” 매뉴얼은 데이터팩에 없습니다. `, h("a", { href: `#/all?q=${encodeURIComponent(id.replace(/\.\d$/, ""))}` }, "전체에서 검색"))); return; }
@@ -432,7 +532,9 @@ async function viewCommand(id, from) {
   function toggleFlag(f) { const i = picked.indexOf(f); if (i >= 0) picked.splice(i, 1); else picked.push(f); syncBuilder(); }
 
   /* in-page nav */
+  const hasVimKeys = id === "vi.1" || id === "vim.1";
   const jump = h("nav", { class: "jump", "aria-label": "이 페이지에서" },
+    hasVimKeys ? h("a", { href: "#vim-keys", "data-jump": "vim-keys" }, "편집 단축키") : null,
     h("a", { href: "#synopsis", "data-jump": "synopsis" }, "사용 형식"),
     h("a", { href: "#examples", "data-jump": "examples" }, "예시"),
     h("a", { href: "#options", "data-jump": "options" }, `전체 옵션 ${parsed.opts.length || ""}`),
@@ -440,6 +542,11 @@ async function viewCommand(id, from) {
     null);
   jump.addEventListener("click", (e) => { const a = e.target.closest("a[data-jump]"); if (!a) return; e.preventDefault(); document.getElementById(a.dataset.jump)?.scrollIntoView({ behavior: "smooth", block: "start" }); });
   view.append(jump);
+  if (hasVimKeys) {
+    const keys = h("section", { class: "block", id: "vim-keys", "aria-label": "편집 단축키" }, "단축키를 불러오는 중…");
+    view.append(keys);
+    showVimKeys(keys);
+  }
 
   /* synopsis */
   const syn = secs.find(([t]) => /^SYNOPSIS|^SYNTAX|^USAGE/i.test(t));

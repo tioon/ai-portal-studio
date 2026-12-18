@@ -1005,3 +1005,29 @@ a.button:hover,a.scenario-card:hover { background:var(--soft); text-decoration:n
 .block { min-width:0; max-width:100% }
 
 .alias-of { font-size:15px; font-weight:500; color:#5d6978; margin-left:12px; font-family:ui-monospace,monospace }
+
+/* In-editor shortcuts on vi(1) and vim(1) */
+.jump a[data-jump="vim-keys"], .vk-shortcuts button[aria-pressed="true"] {
+  color:white; border-color:var(--accent); background:var(--accent)
+}
+#vim-keys .section-head { flex-wrap:wrap; gap:6px }
+.vk-start,.vk-help { font-size:13px; color:#465568; word-break:keep-all; overflow-wrap:anywhere }
+.vk-tools { display:grid; grid-template-columns:minmax(0,1fr) minmax(180px,30%); gap:8px; margin:14px 0 10px }
+.vk-tools select { min-width:0; font:inherit; font-size:13px; border:1px solid #bcc5d0; border-radius:5px; padding:8px; background:white; color:var(--text) }
+.vk-shortcuts { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px }
+.vk-shortcuts button,.vk-more,.vk-results button { padding:5px 10px; font-size:13px; font-weight:550 }
+.vk-row { display:grid; grid-template-columns:minmax(130px,22%) minmax(95px,16%) 1fr; align-items:center; gap:12px; padding:10px 0; font-size:13.5px; border-top:1px solid var(--line); word-break:keep-all; overflow-wrap:anywhere }
+.vk-keys { display:flex; flex-wrap:wrap; align-items:center; gap:5px }
+#vim-keys kbd { border:1px solid #cbd6e4; border-bottom-width:2px; border-radius:5px; background:#f5f8fc; font-size:13px; font-weight:600; padding:2px 7px; color:#143e78; white-space:pre-wrap; overflow-wrap:anywhere; min-width:0 }
+.vk-group,.vk-row small { font-size:12px; color:#52657a }
+.vk-row small { display:block; color:#89520d }
+.vk-more { margin:10px 0; width:100%; color:var(--accent) }
+.vk-help { border-top:1px solid var(--line); padding-top:12px; margin-top:4px }
+.vk-help summary { color:var(--accent); cursor:pointer; font-weight:600 }
+.vk-help p { margin-top:8px }
+@media(max-width:720px) {
+  .vk-tools { grid-template-columns:minmax(0,1fr) }
+  .vk-row { grid-template-columns:minmax(0,1fr) auto; gap:6px }
+  .vk-row>div:last-child { grid-column:1/-1 }
+  .vk-shortcuts button { flex:auto; padding:6px 8px }
+}
